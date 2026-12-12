@@ -47,9 +47,11 @@ $$
 
 ## Further results
 
-- **Minimum palette, Theorem 4.** For triangle-free graphs, $n\ge\Delta+6(\lfloor\ln\Delta\rfloor+1)^2$ implies $\chi_{=}(G)\le3\cdot10^7\Delta/\ln\Delta$. For each fixed $C>0$ there are connected examples with $n-\Delta=\Theta((\ln\Delta/\ln\ln\Delta)^2)$ and $\chi_{=}(G)>C\Delta/\ln\Delta$. The gap between these order scales remains open.
+- **Minimum palette, Theorem 4.** For triangle-free graphs, $n\ge\Delta+6(\lfloor\ln\Delta\rfloor+1)^2$ implies $\chi_{=}(G)\le3\cdot10^7\Delta/\ln\Delta$. For each fixed $C>0$ the self-contained local lemma construction gives connected examples with $n-\Delta=\Theta_C((\ln\Delta/\ln\ln\Delta)^2)$ and $\chi_{=}(G)>C\Delta/\ln\Delta$. Using Kim’s Ramsey bound[^kim] with the same star attachments increases the excess to $\Theta_C((\ln\Delta)^2/\ln\ln\Delta)$. For $C=3\cdot10^7$ the sufficient excess proved here is larger than this obstruction scale by a factor of order $\ln\ln\Delta$.
 - **Small quotas.** For maximum degree at most $d$, order $m\ge3d$ and $p<m$, the reservoir construction gives deterministic prescribed equitable $p$-colorings in two ranges. The first assumes $p\ge K$, $m<p^{11/10}$, $d/p\le(\ln p)/10^6$ and at most $2p^{8/5}$ edges per neighborhood. For fixed $t\ge3$ the second assumes a $K_t$-free graph, $p\ge2^{10^6t^2}$, $m<p^{1+1/(20t)}$ and $d/p\le(\ln p)/(200t)$.
 - **Sparse neighborhoods, Theorem 5.** Assume $1<f\le\Delta^2$ and at most $\Delta^2/f$ edges in each neighborhood. For $n\ge4\Delta$, existence holds when $k>10^9\Delta/\ln f$. For $f\ge2$ a deterministic polynomial-time algorithm works when $k>10^{32}\Delta/\ln f$ and either $n\ge(2+f^{-1/1000})\Delta$ or $n\ge2k\min(k,f)^{1/100}$. In the latter range the splitting stops at palettes of size at most $f^{1/40}$, ensuring the order condition of Theorem 2 at every leaf.
+
+[^kim]: J. H. Kim, [The Ramsey number $R(3,t)$ has order of magnitude $t^2/\log t$](https://doi.org/10.1002/rsa.3240070302), *Random Structures Algorithms* **7** (1995), no. 3, 173–207.
 
 ## Verification
 
@@ -63,7 +65,17 @@ python3 -B verify_equitable_johansson_envelope.py
 - [Core checks](verify_equitable_johansson_core.py) cover exact parameter bounds, rational inequalities, labeled triangle-free graphs through six vertices, small packing and switching instances, local correspondence trials, safe proposals, slot matchings and cut estimates.
 - [Envelope checks](verify_equitable_johansson_envelope.py) cover power comparisons, logarithm intervals, finite obstruction families, difference sets and residue counts for connected examples, and sample local transfers, sampling and fractional assignments.
 
-The programs check finite instances and numerical estimates. Some use auxiliary parameter choices. The arguments for arbitrary orders, the asymptotics, the sampling induction, the splitting cutoff and the polynomial running time are analytic. Neither program runs the full coloring algorithm at its theoretical scales.
+| Program and routine | Parameters | Checks |
+|---|---|---|
+| Core `small_polynomials` | $2\cdot10^7$ in (1), $K=2^{500\cdot4096}$ | Cutoff and degree conversion in (9) |
+| Core `weight_certificates` | $x\ge2^{4096}$, $h=l=10^6$, $\eta=1/800$ | Dyadic scale, moment and cut bounds, mean error in (28) |
+| Core `extension_certificates` | $p\ge K$, $u=173/200$, $(\gamma,a,b,c,\delta,\beta)=(0.10,0.12,0.87,0.11,0.97,10^{-6})$ | Both greedy branches in both pools of Corollary 12.2(i), reservoir margins and packing |
+| Envelope `boundary_checks` | $a\ge2^{100}$ and samples $s\in\{2,3,6,12\}$ | Local lemma weights, $k=\lfloor 2n/(2q_0+1)\rfloor$ for $q_0=s$ and every adaptive $s\le\lvert R\rvert<(2s+1)^2$, and exact coverage of $R$ in that range |
+| Envelope `mixed_test` | Two independent sides and equal positive quotas | Mixed classes and pure completion compared with exhaustive search |
+| Envelope `scale_checks` and `extension_checks` (auxiliary) | $H=10^{12}$, $L=10^{11}$, $K=2H$, $X\ge2^{10^{18}}$ | Power and moment comparisons |
+| Envelope `boundary_checks` (auxiliary) | $C=10^{30}$ for the threshold samples, nearest-integer rounding for the comparison palettes | Strict logarithmic inequalities and quota multiplicities |
+
+The envelope JSON names the auxiliary tests under `auxiliary_checks`. Its auxiliary $K$ is local to those tests. The programs check finite instances and numerical estimates. The arguments for arbitrary orders, the asymptotics, the sampling induction, the splitting cutoff and the polynomial running time are analytic. Neither program runs the full coloring algorithm at its theoretical scales.
 
 ## Citation and license
 

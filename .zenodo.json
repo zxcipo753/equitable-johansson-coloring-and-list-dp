@@ -2,7 +2,7 @@
   "title": "Deterministic Polynomial-Time Equitable Johansson Coloring, Exact Second-Order Order Thresholds, and Equitable List and DP-Coloring",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publication_date": "2026-12-12",
   "creators": [
     {
@@ -30,7 +30,7 @@
   ],
   "related_identifiers": [
     {
-      "identifier": "https://github.com/zxcipo753/equitable-johansson-coloring-and-list-dp/tree/v1.0.0",
+      "identifier": "https://github.com/zxcipo753/equitable-johansson-coloring-and-list-dp/tree/v1.1.0",
       "relation": "isSupplementedBy",
       "scheme": "url",
       "resource_type": "software"

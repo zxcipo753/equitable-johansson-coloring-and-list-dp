@@ -664,7 +664,7 @@ $\sum_{u\sim v}\deg u$ edges, since $N(v)$ is independent. By the
 tangent inequality the loss of the potential $mg(w)$ is at most
 \[
  (\deg v+1)g(w)+g'(w)
- \left(w(\deg v+1)-2\sum_{u\sim v}\deg u\right).
+ \left(2\sum_{u\sim v}\deg u-w(\deg v+1)\right).
 \]
 The formula applies to an empty remainder by multiplying the tangent
 bound by the remaining order first. Averaging over $v$ and using
@@ -1699,8 +1699,22 @@ leaves. The resulting graph is connected and triangle-free, of maximum
 degree $\Delta$. The center can share a class with at most $a-1$
 vertices, so every class has size at most $a+1$. Hence
 $\ch(G)\ge n/(a+1)>C\Delta/\ln\Delta$. Since $n-\Delta=m+1$ and
-$\ln a\sim\ln\ln\Delta$, the stated order follows. The optimal order
-of the excess $n-\Delta$ for the minimum-palette bound remains open.
+$\ln a\sim\ln\ln\Delta$, the stated order follows.
+
+For the same $a$, Kim's bound \cite{Kim} gives
+$R(3,a)>\floor{c a^2/\ln a}$ for a sufficiently small absolute $c>0$.
+Thus we may take a triangle-free graph on $\floor{c a^2/\ln a}$
+vertices with independence number below $a$, passing to an induced
+subgraph if necessary.
+Attaching its components to distinct leaves as above gives a connected
+graph with
+\[
+ n-\Delta=\Theta_C\!\left(\frac{(\ln\Delta)^2}{\ln\ln\Delta}\right),
+ \qquad \ch(G)>C\Delta/\ln\Delta .
+\]
+For $C=3\cdot10^7$ the sufficient excess proved in
+Theorem~\ref{thm:min} is larger than this obstruction scale by a
+factor of order $\ln\ln\Delta$.
 
 \section{A reservoir for small quotas}\label{sec:reservoir}
 
@@ -1797,20 +1811,48 @@ $d/p\le(\ln p)/(200t)$.
 \begin{proof}
 For the first case take
 \[
- (\gamma,a,b,c,\delta,\beta)=(0.10,0.14,0.85,0.12,0.92,10^{-6}).
+ (\gamma,a,b,c,\delta,\beta)=(1/10,12/100,87/100,11/100,97/100,10^{-6}).
 \]
-In a graph on $l$ vertices with $e$ edges minimum-degree greedy
+In a graph on $l$ vertices with $e$ edges, minimum-degree greedy
 selection yields at least $l^2/(2e+l)$ independent vertices.
 Indeed the potential $\sum_v1/(1+\deg v)$ is at least this by
 Cauchy--Schwarz, and deleting a minimum-degree vertex with its neighbors
-decreases it by at most one. In either pool, if an induced degree
-reaches $p^{4/5}$, apply the bound in its neighborhood to get at least
-$p^{4/5}/5$ independent vertices. Otherwise obtain at least the pool
-size divided by $1+p^{4/5}$. These give $p^{0.14}$ from $m/20$ and
-at least $\ceil{m/p}$ from $p^{0.92}$. The numerical margins hold at
-$K$ already. For example $2p^{-0.01},2p^{-0.04}<1/100$,
-$p^{a-6\beta}/8>p^c+4\ln p$, and
-$\floor{p^b}(\floor{p^c}-2p^\gamma)>p^\delta+1+2p^\gamma$.
+decreases it by at most one.
+
+Use the same degree threshold $p^u$, with $u=173/200=0.865$, in both
+pools. If a vertex of the pool has $l\ge p^u$ neighbors there, they span
+at most $2p^{8/5}$ edges. The greedy bound there increases with $l$
+for this fixed edge bound, so we obtain at least
+\[
+ \frac{l^2}{4p^{8/5}+l}\ge\frac{p^{2u}}{4p^{8/5}+p^u}
+ \ge\frac{p^{2u-8/5}}5=\frac{p^{0.13}}5
+\]
+independent vertices. Otherwise each greedy deletion in the pool costs
+at most $1+p^u$ vertices. The two lower bounds are then
+\[
+ \frac{m/20}{1+p^u}\ge\frac{p^{1-u}}{40}=\frac{p^{0.135}}{40},
+ \qquad
+ \frac{p^{0.97}}{1+p^u}\ge\frac{p^{0.97-u}}2=\frac{p^{0.105}}2 .
+\]
+These bounds suffice for $\floor{p^{0.12}}$ in the first pool and
+$\ceil{m/p}\le2p^{0.10}$ in the second. The smallest exponent gain is
+$0.005$, and $K^{0.005}=2^{10240}$.
+
+The remaining margins in Lemma~\ref{lem:reservoir} are
+\[
+ \begin{aligned}
+ 1-a-b&=0.01, & a-\gamma&=0.02, & a-6\beta-c&=0.009994,\\
+ c-\gamma&=0.01, & b+c-\delta&=0.01 .
+ \end{aligned}
+\]
+Thus for $p\ge K$ we have $2p^{-0.01},2p^{-0.02}<1/100$ and
+$p^{0.119994}/8>p^{0.11}+4\ln p$, since $4\ln K<K^{0.11}$ and
+$(\ln p)/p^{0.11}$ decreases there. Each factor on the left below
+is at least half its leading power, giving
+\[
+ \floor{p^{0.87}}\bigl(\floor{p^{0.11}}-2p^{0.10}\bigr)
+ \ge p^{0.98}/4>p^{0.97}+1+2p^{0.10}.
+\]
 
 For the second case take $\gamma=1/(20t)$, $a=4\gamma$, $b=1/2$,
 $c=2\gamma$, $\delta=1/4$, $\beta=\gamma/10$.
@@ -1823,7 +1865,8 @@ For $u=\floor{p^a}$ or $u=\ceil{m/p}$ this is at most
 $2^{t-1}p^{1/5}$ or $3^{t-1}p^{1/20}$, respectively, since
 $p^\gamma\ge2^{50000t}$. These are below $m/20$ and $p^{1/4}$.
 The same inequality gives $2p^{a+b-1},2p^{\gamma-a}<1/100$,
-$p^{a-6\beta}/8>p^c+4\ln p$, and the final packing inequality above.
+$p^{a-6\beta}/8>p^c+4\ln p$, and
+$\floor{p^b}(\floor{p^c}-2p^\gamma)>p^\delta+1+2p^\gamma$.
 Thus all estimates apply at the displayed cutoff.
 \end{proof}
 The clique-free statement has the indicated upper restriction on $m$.
@@ -2095,9 +2138,35 @@ rational bounds on logarithms, finite obstruction families, the
 difference and residue calculations in connected examples, and sample
 transfers, sampling steps and fractional assignments.
 
-These are finite checks. Some numerical tests use auxiliary parameter
-choices, and the sample constructions need not meet the asymptotic
-palette cutoffs. The proofs of the obstruction tests for arbitrary
+The following table distinguishes the parameters of the proofs from
+auxiliary choices used to test the arithmetic.
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Program & Parameters & Checks \\
+\midrule
+Core & $2\cdot10^7$ in \eqref{eq:range}, $K$ in \eqref{eq:pars}
+ & Palette cutoff and degree bound \eqref{eq:bridge} \\
+Core & $x\ge2^{4096}$, $h=l=10^6$, $\eta=1/800$
+ & Moment and cut bounds, mean error \eqref{eq:means} \\
+Core & $p\ge K$, $u=173/200$
+ & Both pools in Corollary~\ref{cor:reservoir}, case 1 \\
+Envelope & $a\ge2^{100}$ & Local lemma weights in Section~\ref{sec:min} \\
+Envelope & $s\in\{2,3,6,12\}$ & Palette floors and exact coverage of $R$ \\
+Envelope (aux.) & $H=10^{12}$, $L=10^{11}$, $K=2H$
+ & Power and moment comparisons \\
+Envelope (aux.) & $C=10^{30}$ & Strict palette threshold samples \\
+\bottomrule
+\end{tabular}
+\end{center}
+For each sampled $s$, the envelope program tests both $q_0=s$ and
+the adaptive choice for $s\le |R|<(2s+1)^2$. It reports rounding to
+the nearest integer separately as an auxiliary comparison. Its mixed
+class search uses equal positive quotas on two independent sides.
+
+These are finite checks. The sample constructions need not meet the
+asymptotic palette cutoffs. The proofs of the obstruction tests for arbitrary
 orders, the limit superior, the simultaneous sampling and induction,
 the leaf order bound \eqref{eq:leaf} and the running time are analytic.
 Neither program implements the full large-order algorithm at its
@@ -2157,6 +2226,11 @@ An introduction to equitable DP coloring of graphs,
 H.~A.~Kierstead and D.~Mubayi,
 Toward a Hajnal--Szemer\'edi theorem for hypergraphs,
 \href{https://arxiv.org/abs/1005.4079}{arXiv:1005.4079} (2010).
+
+\bibitem{Kim}
+J.~H.~Kim,
+\href{https://doi.org/10.1002/rsa.3240070302}{The Ramsey number $R(3,t)$ has order of magnitude $t^2/\log t$},
+\emph{Random Structures Algorithms} \textbf{7} (1995), no.~3, 173--207.
 
 \bibitem{KS}
 C.~Knierim and P.~Su,

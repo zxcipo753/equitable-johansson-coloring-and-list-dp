@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline exact arithmetic certificates and independent finite experiments.
 
-No proof assistant is invoked. The induction arguments in proof.md are analytic.
+No proof assistant is invoked. The induction arguments in main.tex are analytic.
 Finite graph oracles use zero-based vertices and names.
 """
 import ast
@@ -132,7 +132,7 @@ def weight_certificates():
     cert(2 / (1 - e) + tiny < 4, "rounded capacity")
     cert(2 * F(3, 2) - 2 == 1 and 1 - F(2, 3) == F(1, 3), "cut crossover")
     cert(decay(4, 1, 9) <= F(1, 10), "trial loss bound")
-    # rho <= 10*(1+ln x)*x^-9. Bound (18) after multiplying by x^16.
+    # rho <= 10*(1+ln x)*x^-9. Bound (28) after multiplying by x^16.
     err = (decay(1000 * 100, 3, 2) + decay(4000, 2, 3) +
            decay(1000, 1, 493) + decay(128, 0, 3))
     cert(err < 1, "primary secondary and triangle errors")
@@ -174,32 +174,69 @@ def weight_certificates():
 
 
 def extension_certificates():
-    b = 500 * 4096
-    def at(c, logpower, exponent):
-        return decay(c, logpower, F(exponent, 100), b)
-    cert(at(2, 0, 1) < F(1, 100) and at(2, 0, 4) < F(1, 100), "packet losses")
+    bits = 500 * 4096
+
+    def at(coef, logpower, power):
+        # Pass the full rational exponent to decay, including gaps below 1/100.
+        return decay(coef, logpower, power, bits)
+
+    def pool_exponents(u, delta):
+        return 2*u - F(8, 5), 1 - u, delta - u
+
+    def extracts(parameters, u):
+        gamma, a, _, _, delta, _ = parameters
+        high, first, second = pool_exponents(u, delta)
+        # Divide each target (p^a or 2p^gamma) by its greedy lower bound.
+        ratios = ((5, high-a), (10, high-gamma),
+                  (40, first-a), (4, second-gamma))
+        return 0 < u <= F(8, 5) and all(
+            gap > 0 and at(coef, 0, gap) < 1 for coef, gap in ratios)
+
+    parameters = (F(1, 10), F(12, 100), F(87, 100), F(11, 100),
+                  F(97, 100), F(1, 10**6))
+    gamma, a, b, c, delta, beta = parameters
+    u = F(173, 200)
+    high, first, second = pool_exponents(u, delta)
+    cert((high, first, second) == (F(13, 100), F(27, 200), F(21, 200)),
+         "greedy exponents in both pools")
+    cert(bits * min(high-a, high-gamma, first-a, second-gamma) == 10240,
+         "smallest extraction gain at K")
+    cert(extracts(parameters, u), "independent sets in both pools")
+    old = (F(1, 10), F(14, 100), F(85, 100), F(12, 100),
+           F(92, 100), F(1, 10**6))
+    negative("old reservoir threshold gives zero high-degree exponent",
+             extracts(old, F(4, 5)))
+
+    cert(gamma < delta < 1 and (1-a-b, a-gamma, a-6*beta-c, c-gamma, b+c-delta)
+         == (F(1, 100), F(2, 100), F(9994, 10**6), F(1, 100), F(1, 100)),
+         "reservoir margins")
+    cert(at(2, 0, 1-a-b) < F(1, 100) and at(2, 0, a-gamma) < F(1, 100),
+         "packet losses")
     cert((F(2, 3)-F(1, 100)-F(1, 20))*F(99, 100) >= F(1, 2),
          "eligible packet volume")
-    cert(14 + 85 < 100 and 12 < 14 - F(6, 10000) and 85 + 12 > 92 > 10,
-         "reservoir parameters")
-    cert(at(8, 0, 1) + at(32, 1, 13) < 1, "reservoir failure sum")
-    cert(at(8, 0, 5) + at(8, 0, 2) < 1, "whole quota packing")
-    cert(at(40, 0, 6) < 1 and at(4, 0, 2) < 1 and at(5, 0, 66) < 1,
-         "independent sets in two pools")
+    cert(at(8, 0, a-6*beta-c) + at(32, 1, a-6*beta) < 1,
+         "reservoir failure sum")
+    # Each floor-adjusted factor is at least half its leading power.
+    cert(at(2, 0, b) < 1 and at(2, 0, c) + at(4, 0, c-gamma) < 1,
+         "root sets and usable places per set")
+    cert(at(4, 0, b+c-delta) + at(4, 0, b+c) + at(8, 0, b+c-gamma) < 1,
+         "whole quota packing")
+
     cert(6 * F(1, 10) < 2 and 4 - 2 > 0 and F(4, 20) < F(1, 4), "fixed clique exponents")
     cert(10**6 // 20 >= 100 and 2**100 > 1000**3, "fixed clique floors")
-    cert(10**9 // 4 == 250_000_000 and 250_000_000 // 4 > b, "sparsity cutoff")
+    cert(10**9 // 4 == 250_000_000 and 250_000_000 // 4 > bits, "sparsity cutoff")
     cert(56*2 - 101 >= 9 and 156*2 - 3*101 >= 9, "sampling exponent")
-    cert(at(8*400, 1, 9) < 1 and at(2, 0, 55) < 1, "sampling deviations")
+    cert(at(8*400, 1, F(9, 100)) < 1 and at(2, 0, F(55, 100)) < 1,
+         "sampling deviations")
     cert(F(2, 1)/F(49, 100)/(1-F(4, 5)) < 21, "branch geometric first bound")
     cert(F(51, 100)**11 < F(4, 5)**25 and
          F(2, 1)/F(49, 100)/(1-F(4, 5)) * F(4, 5) < 20, "summed degree errors")
     cert(1/(1-F(51, 100)) < 5, "order errors")
-    cert(4*10**7 < 10**9 and at(20*10**7, 0, 44) < F(1, 2), "leaf degree")
-    cert(at(5, 0, 100) + at(60, 0, 44) < F(1, 4), "leaf order")
+    cert(4*10**7 < 10**9 and at(20*10**7, 0, F(44, 100)) < F(1, 2), "leaf degree")
+    cert(at(5, 0, 1) + at(60, 0, F(44, 100)) < F(1, 4), "leaf order")
     cert(F(49, 100)**8 > F(29, 100)**5 and
-         at(3, 0, 4) < F(29, 100)-F(51, 100)**2, "triangle allowance")
-    cert(at(100, 2, 360) < 1 and at(2, 0, 36) < 1 and 501*8192 < 10**7,
+         at(3, 0, F(4, 100)) < F(29, 100)-F(51, 100)**2, "triangle allowance")
+    cert(at(100, 2, F(360, 100)) < 1 and at(2, 0, F(36, 100)) < 1 and 501*8192 < 10**7,
          "leaf edge allowance")
     # The dyadic leaf log is at least ln(p)/501.
     cert(8192 * 501 <= 10**7, "log base")
@@ -851,7 +888,7 @@ def cut_checks():
                 I = set(names)
                 J = set(universe)-I
                 M = sum(F(len(set(row) & J), k) for row in lists)
-                g = t if t == 1 else M
+                g = F(t) if t == 1 else M
                 pos = J-R
                 neg = I & R
                 check(len(pos) + len(neg) <= 4*M, "signed singleton count")
@@ -888,7 +925,7 @@ def main():
     correspondence_checks()
     activation_checks()
     cut_checks()
-    check(len(controls) >= 12, "negative-control minimum")
+    check(len(controls) == 28, "negative-control count")
     result = {
         "status": "PASS",
         "ast": audit,

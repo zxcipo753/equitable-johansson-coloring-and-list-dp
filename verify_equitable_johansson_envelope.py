@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Finite checks for proof.md. No imports outside the standard library."""
+"""Finite checks for main.tex. No imports outside the standard library."""
 import ast
 import json
 from collections import Counter, deque
@@ -9,8 +9,11 @@ from itertools import combinations, product, permutations
 from pathlib import Path
 
 COUNTS = Counter()
+# Auxiliary scales for the power, moment and strict-threshold samples.
 H, L, DS = 10**12, 10**11, 10**9
 K = 2*H
+MIN_LOG2_X = 10**18
+AUX_PALETTE = 10**30
 NEG = []
 
 
@@ -57,7 +60,7 @@ def power_bound(terms, exponent, coefficient=1):
     for c, e in terms:
         gap = F(exponent)-F(e)
         require(gap >= 0 and c >= 0, "power order")
-        upper += F(c)/(1 << min(4096, int(gap*10**18)))
+        upper += F(c)/(1 << min(4096, int(gap*MIN_LOG2_X)))
     require(upper < coefficient, "power margin " + str((terms, exponent, coefficient)))
     COUNTS["power_envelopes"] += 1
 
@@ -877,29 +880,30 @@ def bridge(g, parts, q, loose):
 
 
 def mixed_test(g, side, q):
-    # All permissible small certificates, using remaining sizes and label counts.
-    p = min(set(q), key=lambda i: (-q.count(i), i))
+    """Test equal positive quotas on two independent sides with no exceptions."""
     vset = frozenset(range(len(g)))
+    require(q and all(type(s) is int and s == q[0] > 0 for s in q)
+            and sum(q) == len(g), "equal positive quotas covering the graph")
+    require(side <= vset and all((u in side) != (v in side) for u, v in edges(g)),
+            "two independent sides")
+    p = q[0]
 
     @lru_cache(None)
-    def visit(rem, available, budget):
+    def visit(rem, budget):
+        # Each mixed class removes p vertices, so divisibility on one side
+        # implies divisibility on the other and both can be filled purely.
         if len(rem & side) % p == 0:
             return True
         if not budget:
             return False
-        for size in sorted(set(available)):
-            if not size:
+        for chunk in combinations(sorted(rem), p):
+            part = frozenset(chunk)
+            if part.isdisjoint(side) or part <= side:
                 continue
-            rest = list(available)
-            rest.remove(size)
-            for chunk in combinations(sorted(rem), size):
-                part = frozenset(chunk)
-                if part.isdisjoint(side) or any(g[u] & part for u in part):
-                    continue
-                if visit(rem-part, tuple(rest), budget-1):
-                    return True
+            if not any(g[u] & part for u in part) and visit(rem-part, budget-1):
+                return True
         return False
-    return visit(vset, q, p-1)
+    return visit(vset, p-1)
 
 
 def small_reductions():
@@ -912,7 +916,7 @@ def small_reductions():
                 bridge(g, [range(i*t, (i+1)*t) for i in range(m)],
                        quotas(n, k)[::-1], [n-1, n-2])
     for a, b, k in ((4, 2, 3), (5, 3, 4), (5, 4, 3), (4, 5, 3), (6, 4, 5)):
-        # The side totals here leave enough labels for the pure remainder.
+        # All twenty fixtures have equal quotas.
         n = a+b
         for missing in ((), ((0, a),), ((0, a), (0, a+1)), ((0, a), (1, a+1))):
             g = graph(n, [(i, j) for i in range(a) for j in range(a, n)
@@ -946,6 +950,15 @@ def threshold_certificate(d, k, c):
     check(high >= low, "interval direction")
 
 
+def floor_palette(n, t):
+    """Section 11 with smaller quota t. Return k and the number of larger quotas."""
+    k = (2*n)//(2*t+1)
+    a, b = divmod(n, k)
+    check(a == t and k <= 2*b < k+2*t+1 and 3*min(b, k-b) >= k,
+          "floor palette counts")
+    return k, b
+
+
 def boundary_checks():
     check(10**60//2 > 12 and (10**30//2)**6 > 720*100, "exponential series margins")
     check(3**2 > 2 and 3*4 >= 4**2//2, "monotonicity and substitution")
@@ -964,8 +977,8 @@ def boundary_checks():
         lo, hi = log_interval(i)
         check(0 < lo < hi and hi-lo < F(1, 2**80), "log interval")
         check(lo >= F(i.bit_length()-1, 2) and hi <= i.bit_length(), "log bounds")
-        k = int(i*10**30/lo)+1
-        threshold_certificate(i, k, 10**30)
+        k = (i*AUX_PALETTE)//lo+1
+        threshold_certificate(i, k, AUX_PALETTE)
         COUNTS["strict_log_intervals"] += 1
     for t in (3, 5, 7, 9, 11, 15, 17, 51, 105):
         p = 2*t*(t+1)
@@ -973,20 +986,34 @@ def boundary_checks():
             D = ((k-1)//2)*p+t-(p-t-2)+1
             check(D == k*p//2-t*t-p+t+3 and F(D, k) < F(p, 2),
                   "last-failure substitution")
-            check(F(p, 2)+F(2, 10**30) < (t+1)**2 and t*t <= F(p, 2),
+            check(F(p, 2)+F(2, AUX_PALETTE) < (t+1)**2 and t*t <= F(p, 2),
                   "last-failure root interval")
             check(k*p-2*D == 3*p-4*t-6, "last-failure excess")
             COUNTS["degree_substitutions"] += 1
     for size in range(2, 64):
         for t in (2, 3, 6, 12):
             n = 101*(t+1)**3+size
+            # Retain the auxiliary nearest-integer sample for comparison.
             k = (2*n+t)//(2*t+1)
             a, b = divmod(n, k)
-            check(a == t and 3*min(b, k-b) >= k, "chosen counts")
+            check(a == t and 3*min(b, k-b) >= k, "nearest-integer counts")
+            COUNTS["chosen_palettes"] += 1
+            # The default q_0 = s (here t) and every adaptive |R| at this s.
+            floor_palette(n, t)
+            COUNTS["floor_palettes"] += 1
+            for r_size in range(t, (2*t+1)**2):
+                j = r_size//t
+                q0 = r_size//j
+                k, larger = floor_palette(n, q0)
+                need = r_size-j*q0
+                check(t <= q0 <= 2*t and 3*j < k and 0 <= need < j,
+                      "adaptive quotient and remainder")
+                check(need <= larger and j-need <= k-larger and
+                      (j-need)*q0 + need*(q0+1) == r_size, "exact cover of R")
+                COUNTS["adaptive_palettes"] += 1
             for u in range(t*t, t*t+size):
                 j, r = divmod(u, t)
                 check(r < t <= j and u == (j-r)*t+r*(t+1), "two sizes")
-            COUNTS["chosen_palettes"] += 1
 
 
 def negative_controls():
@@ -1000,6 +1027,10 @@ def negative_controls():
     reject("missing vertex", graph, 2, [(0, 2)])
     reject("triangle", triangle_free, cycle(3))
     reject("empty palette", quotas, 8, 0)
+    star, unequal = copies(1, 9, 1), quotas(10, 3)
+    check(unequal == (4, 3, 3) and exact(star, unequal) is None
+          and not intervals(1, 9, 0, 3), "star center needs a singleton")
+    reject("unequal quotas in mixed test", mixed_test, star, frozenset(range(1, 10)), unequal)
     reject("illegal quotas", validate, g, (3, 1), (0, 1, 0, 0))
     reject("wrong population", validate, g, q, (0, 1, 1, 1))
     reject("negative color", validate, g, q, (0, -1, 0, 1))
@@ -1020,7 +1051,7 @@ def negative_controls():
     reject("unbalanced flow rows", flow_checks, [[1, 1], [0, 0]], raw)
     reject("unbalanced flow columns", flow_checks, [[0, 1], [0, 1]], raw)
     reject("disallowed trial", flow_checks, [[0, 1], [1, 0]], raw)
-    check(len(NEG) == len(set(NEG)) >= 12, "negative coverage")
+    check(len(NEG) == len(set(NEG)) == 27, "negative coverage")
 
 
 def main():
@@ -1034,7 +1065,17 @@ def main():
     sampling_tests()
     fractional_transport()
     negative_controls()
+    auxiliary = {
+        "scale_checks": {"H": H, "L": L, "K": K, "DS": DS},
+        "power_envelopes": {"minimum_log2_X": MIN_LOG2_X},
+        "moment_rows": {"H": H, "DS": DS},
+        "split_moment_rows": {"H": H, "DS": DS},
+        "strict_log_intervals": {"palette_constant": AUX_PALETTE},
+        "degree_substitutions": {"root_interval_offset": str(F(2, AUX_PALETTE))},
+        "chosen_palettes": "nearest integer to 2n/(2t+1)"
+    }
     print(json.dumps({"status": "PASS", "ast": hygiene, "checks": dict(COUNTS),
+                      "auxiliary_checks": auxiliary,
                       "negative_controls": len(NEG), "rejections": NEG,
                       "scope": "exact arithmetic and finite tests; unbounded proofs are analytic"},
                      sort_keys=True))
