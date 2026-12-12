@@ -1,0 +1,39 @@
+{
+  "title": "Deterministic Polynomial-Time Equitable Johansson Coloring, Exact Second-Order Order Thresholds, and Equitable List and DP-Coloring",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.0",
+  "publication_date": "2026-12-12",
+  "creators": [
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669",
+      "affiliations": []
+    },
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485",
+      "affiliations": []
+    }
+  ],
+  "license": "MIT",
+  "description": "<p>For a triangle-free graph of order <i>n</i> and maximum degree at most Δ ≥ 2, every prescribed equitable <i>k</i>-coloring can be constructed in deterministic polynomial time when <i>k</i> &gt; 2·10<sup>7</sup>Δ/ln Δ and <i>n</i> &gt; 2Δ + 3⌈<i>n</i>/<i>k</i>⌉ − 6. Stars and balanced complete bipartite graphs preclude a uniform Johansson bound without an order restriction. Finite integer tests characterize the exact exceptional orders for maximum degree at most Δ and exactly Δ.</p><p>For each fixed <i>C</i> ≥ 2·10<sup>7</sup>, let <i>M</i><sub>C</sub>(Δ) be the greatest order of a triangle-free graph of maximum degree at most Δ failing for some <i>k</i> &gt; <i>C</i>Δ/ln Δ, or zero if none exists. With <i>w</i> = (ln Δ)/<i>C</i>, the limit superior of (<i>M</i><sub>C</sub>(Δ) − 2Δ − 6<i>w</i>)/√<i>w</i> as Δ tends to infinity is −4. Connected bipartite examples with equal quotas attain this limit along a sequence.</p><p>For <i>k</i> ≥ 2<sup>500·4096</sup>, put <i>x</i> = 2<sup>⌊(log₂ <i>k</i>)/500⌋</sup>. If <i>n</i> ≥ <i>k</i><sup>11/10</sup>, the maximum degree is at most <i>k</i>(ln <i>x</i>)/8192 and each neighborhood spans at most <i>k</i><sup>2</sup><i>x</i><sup>−20</sup> edges, deterministic polynomial-time equitable list and correspondence colorings use each name at most ⌈<i>n</i>/<i>k</i>⌉ times. Identical lists permit arbitrary equitable quotas.</p><p>For triangle-free graphs the least equitable palette size is at most 3·10<sup>7</sup>Δ/ln Δ when <i>n</i> ≥ Δ + 6(⌊ln Δ⌋ + 1)<sup>2</sup>. For neighborhoods spanning at most Δ<sup>2</sup>/<i>f</i> edges with 1 &lt; <i>f</i> ≤ Δ<sup>2</sup>, equitable coloring exists at <i>n</i> ≥ 4Δ for <i>k</i> &gt; 10<sup>9</sup>Δ/ln <i>f</i>. For <i>f</i> ≥ 2 a deterministic polynomial-time construction works at <i>n</i> ≥ (2 + <i>f</i><sup>−1/1000</sup>)Δ for <i>k</i> &gt; 10<sup>32</sup>Δ/ln <i>f</i>.</p>",
+  "keywords": [
+    "equitable coloring",
+    "triangle-free graphs",
+    "Johansson's theorem",
+    "equitable list coloring",
+    "DP-coloring",
+    "correspondence coloring",
+    "sparse neighborhoods",
+    "deterministic polynomial-time algorithms"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/equitable-johansson-coloring-and-list-dp/tree/v1.0.0",
+      "relation": "isSupplementedBy",
+      "scheme": "url",
+      "resource_type": "software"
+    }
+  ]
+}

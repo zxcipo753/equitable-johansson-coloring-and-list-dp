@@ -1,0 +1,2224 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=1.5em
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathcal F}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\ch}{\chi_{=}}
+\newcommand{\ct}{\chi_{=}^{*}}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\neigh}{e(G[N(v)])}
+\newcommand{\pos}[1]{(#1)_+}
+\DeclareMathOperator{\tr}{tr}
+\hypersetup{pdftitle={Deterministic Polynomial-Time Equitable Johansson Coloring, Exact Second-Order Order Thresholds, and Equitable List and DP-Coloring},pdfauthor={Peiwei Wu and Qian Peng}}
+\title{Deterministic Polynomial-Time Equitable Johansson Coloring, Exact Second-Order Order Thresholds, and Equitable List and DP-Coloring}
+\author{Peiwei Wu \and Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}}
+\date{December 12, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Kierstead and Mubayi asked for an equitable analogue of Johansson's
+triangle-free coloring bound. Stars and complete bipartite graphs rule out
+a uniform bound at unrestricted orders. We prove that a triangle-free graph
+of maximum degree at most $\Delta\ge2$ can be colored with any prescribed
+equitable class sizes in deterministic polynomial time when
+$k>2\cdot10^7\Delta/\ln\Delta$ and $n>2\Delta+3\ceil{n/k}-6$.
+We give finite integer tests for the exact last exceptional order.
+For fixed $C\ge2\cdot10^7$, let $M_C(\Delta)$ be the largest order of a
+failure for some $k>C\Delta/\ln\Delta$ and put $w=(\ln\Delta)/C$.
+Then the limit superior of $(M_C(\Delta)-2\Delta-6w)/\sqrt w$ is $-4$,
+attained along connected bipartite examples with equal quotas.
+At orders $n\ge k^{11/10}$ a weighted random coloring procedure with
+deterministic sampling gives equitable list and correspondence colorings
+under a local sparsity hypothesis. We also obtain bounds for the least
+feasible palette and for ordinary equitable coloring with sparse
+neighborhoods.
+\end{abstract}
+
+\section{The order of a counterexample}\label{sec:intro}
+
+An equitable coloring partitions the vertices into independent sets whose
+sizes differ by at most one. In a star the center must have a class to
+itself. In a balanced complete bipartite graph, each class has a choice
+of two sides, but the chosen class sizes must add up to exactly the size
+of one side. These two restrictions have different consequences. The
+first can force many colors even when the palette size is free. The
+second can rule out a particular large palette even when two colors work.
+
+Hajnal and Szemer\'edi \cite{HS} proved that every graph of maximum
+degree $\Delta$ has an equitable $k$-coloring for each $k\ge\Delta+1$.
+See also the short proof of Kierstead and Kostochka \cite{KK} and the
+algorithm of Kierstead, Kostochka, Mydlarz and Szemer\'edi \cite{KKMS}.
+For triangle-free graphs Johansson \cite{J} obtained the ordinary list
+coloring bound $O(\Delta/\ln\Delta)$. Molloy \cite{M} obtained leading
+constant one in the asymptotic upper bound, Bernshteyn \cite{B} extended
+it to correspondence coloring, and Davies, de Joannis de Verclos, Kang
+and Pirot \cite{DJKP} gave local refinements. These results allow the
+color classes to have very different sizes.
+
+Immediately after recalling Johansson's bound, Kierstead and Mubayi
+\cite[p.~13, Conjecture~11]{KM} wrote
+\begin{quote}
+For every $d>1$ there is a constant $c$ such that the every triangle-free graph with maximum degree $d$ has an equitable $r$-coloring, whenever $r>cd/\log d$.
+\end{quote}
+We retain the wording of the original. The intended asymptotic question
+asks for one constant $c$ valid for every $d>1$. If $c$ may depend on
+$d$, the Hajnal--Szemer\'edi theorem already suffices. There is no lower
+bound on the order in the conjecture. With a uniform constant it is false
+even for trees and even for regular bipartite graphs. We determine how
+large the order must be for the uniform conclusion to hold.
+
+There is also a tiling formulation. In the complement, which has
+independence number at most two, the desired classes are cliques of
+two consecutive sizes covering all vertices. For equal quotas this is
+a clique factor. For example, the theorem of Knierim and Su \cite{KS}
+gives a $K_4$-factor for sufficiently large orders divisible by four
+when the complement has minimum degree at least $(1/2+\mu)n$ for
+fixed $\mu>0$. Here the quota sizes can grow, and the excess of the
+order over twice the degree can be sublinear.
+
+All graphs are finite and simple. Write $n\ge1$ for the order,
+$d=\Delta(G)$ for the actual maximum degree, and $\Delta\ge2$ for an
+integer upper bound. Logarithms are natural unless a base is given. Put
+\[
+ q=\floor{n/k},\qquad Q=\ceil{n/k},\qquad r=n-kq .
+\]
+An equitable prescription assigns $r$ labels quota $q+1$ and the other
+$k-r$ labels quota $q$. Empty classes are allowed. In ordinary coloring
+a permutation realizes any prescription once the partition is known.
+Let $\ch(G)$ be the least feasible $k$, and $\ct(G)$ the least $k$ for
+which every integer at least $k$ is feasible.
+
+\begin{theorem}[Prescribed equitable coloring]\label{thm:main}
+Suppose that
+\begin{equation}\label{eq:range}
+ k>2\cdot10^7\Delta/\ln\Delta .
+\end{equation}
+Every triangle-free graph of maximum degree at most $\Delta$ admits any
+prescribed equitable $k$-coloring in deterministic polynomial time if
+\begin{equation}\label{eq:basic}
+ n>2\Delta+3Q-6 .
+\end{equation}
+For $\diamond\in\{\le,=\}$ the integer test
+$\F_\diamond(n,\Delta,k)$ in Section~\ref{sec:tests} holds exactly when
+some triangle-free graph with $d\diamond\Delta$ fails. If $k\ge4\Delta$
+the least positive order from which all orders work is $1$. Otherwise it is
+\begin{equation}\label{eq:onset}
+ n_0^\diamond(\Delta,k)=1+\max\left(\{0\}\cup
+ \left\{n\in\Z:
+ \begin{aligned}
+ &k<n\le\floor{k(2\Delta-3)/(k-3)},\\[-2pt]
+ &\F_\diamond(n,\Delta,k)
+ \end{aligned}\right\}\right).
+\end{equation}
+The tests construct obstructions on acceptance. Their description size,
+apart from integer data, is bounded by a computable function of $Q$.
+There are failures with equal quotas and $n-2d=(3-o(1))Q$ as
+$Q\to\infty$.
+\end{theorem}
+
+For the list problem each vertex $v$ has a set $L(v)$ of $k$ distinct
+names. A correspondence assignment specifies on each edge $vy$ a
+matching between $L(v)$ and $L(y)$, possibly partial. A coloring avoids
+all matched pairs. Matching equal names where available gives list
+coloring. Following the load convention of Kostochka, Pelsmajer and
+West \cite{KPW} and Kierstead, Kostochka and Xiang \cite{KKX}, each
+given name may be used at most $Q$ times. Independent renamings of the
+lists can change this requirement.
+
+\begin{theorem}[Equitable lists and DP-coloring]\label{thm:dp}
+Set
+\begin{equation}\label{eq:pars}
+ K=2^{500\cdot4096},\qquad x=2^{\floor{(\log_2 k)/500}},
+ \qquad \lambda=\frac{\ln x}{8192}.
+\end{equation}
+Suppose
+\begin{equation}\label{eq:dp}
+ k\ge K,\qquad d\le k\lambda,\qquad n\ge k^{11/10},
+ \qquad \neigh\le k^2x^{-20}\quad(v\in V(G)).
+\end{equation}
+For every such assignment a deterministic polynomial-time algorithm
+finds a correspondence coloring with load at most $Q$ on every name.
+For identical lists the algorithm realizes every prescribed equitable
+quota vector, including for arbitrary edge matchings.
+\end{theorem}
+
+For comparison, the all-order results of \cite{WPdp,PWlist} concern
+equitable correspondence coloring at linear palette sizes and strongly
+equitable list coloring at the maximum-degree threshold, respectively.
+Here the order assumption allows a sublinear palette. In particular,
+\eqref{eq:range} implies the first two bounds of \eqref{eq:dp} when
+$k<4\Delta$, as shown below. The small-order part of
+Theorem~\ref{thm:main} concerns ordinary coloring.
+
+Let $p$ be the more frequent quota size, using the smaller one in a tie,
+and write $\nu$ for the number of quotas different from $p$. When $r=0$
+take $p=q$ and $\nu=0$. For a fixed real $C\ge2\cdot10^7$ let $M_C(\Delta)$
+be the largest order of a triangle-free graph of maximum degree at most
+$\Delta$ failing for some integer $k>C\Delta/\ln\Delta$, with value zero
+if there is none.
+
+\begin{theorem}[Second term]\label{thm:sharp}
+Under \eqref{eq:range}, every failure in Theorem~\ref{thm:main} satisfies
+$n\le2\Delta+3p-6$. For each integer $j\ge10$ it also satisfies
+\begin{equation}\label{eq:sqrt}
+ 2\Delta+3p-n\ge2\sqrt{2(1-1/j)p}
+ \qquad\text{if }p\ge2^{10^6j^2}.
+\end{equation}
+Both strict sufficient inequalities admit deterministic polynomial-time
+constructions. Connected bipartite graphs with $d=\Delta$ and $p=Q\to\infty$
+can fail with $2\Delta+3p-n=2\sqrt{2p}+O(1)$. For every fixed
+$C\ge2\cdot10^7$, writing $w=(\ln\Delta)/C$, we have
+\begin{equation}\label{eq:limsup}
+ \limsup_{\Delta\to\infty}
+ \frac{M_C(\Delta)-2\Delta-6w}{\sqrt w}=-4 .
+\end{equation}
+\end{theorem}
+
+Thus every fixed ratio $n/\Delta\ge2+\epsilon$, $\epsilon>0$, suffices
+for large $\Delta$. The first-order coefficient $3$ in \eqref{eq:basic}
+is sharp, while the last exceptional integer can depend on the residues.
+We make no optimality claim for the constant in \eqref{eq:range}.
+
+\paragraph{Structure of the proof.}
+At small orders a maximum neighborhood supplies a large independent set.
+If it cannot absorb the remaining vertices, the graph has either one
+large independent side or a nearly complete cut between two independent
+sides. The missing edges across that cut permit transfers of one vertex
+at a time. The number of transfers needed and the cost of completing each
+transfer give the square-root term. Sections~\ref{sec:reduce}--\ref{sec:examples}
+prove the ordinary results assuming Theorem~\ref{thm:dp}.
+
+At large orders we adapt the block sampling and final matching method of
+\cite{WPhyp}, whose uniform hypergraph theorem assumes rank at least three.
+In a graph, a single trial can remove a name from every vertex of a
+neighborhood. Two nonadjacent vertices may even have identical
+neighborhoods. We control weighted conflicts summed over names and over
+vertices, and retain enough slack in every capacity cut for a final
+matching. Sections~\ref{sec:sampling}--\ref{sec:finish} prove
+Theorem~\ref{thm:dp}. Sections~\ref{sec:min}--\ref{sec:sparse} treat
+the choice of palette size and sparse neighborhoods.
+
+\section{Obstructions and examples}\label{sec:elementary}
+
+\subsection{Centers and complete cuts}
+We recall the elementary obstructions behind the order restriction.
+For background on stars, bipartite graphs and complete multipartite
+graphs see \cite{Nik,LW,Yen}.
+The class of $v$ has size at most $1+\alpha(G-N[v])$, where $\alpha$ is
+the independence number. A star $K_{1,d}$ with $z$ isolated vertices
+therefore admits an equitable $k$-coloring, $k\ge2$, precisely when
+$q\le1+z$. Put the center in a smallest positive class, complete it with
+isolates, and divide the remaining independent set. In particular
+\[
+ \ch(K_{1,d})=\ct(K_{1,d})=1+\ceil{d/2}.
+\]
+For any $i$ labels the possible totals are the consecutive integers in
+the $i$th interval of
+\begin{equation}\label{eq:sums}
+ S(n,k)=\bigcup_{i=0}^k
+ [iq+\max(0,r-k+i),\,iq+\min(i,r)]_{\Z}.
+\end{equation}
+Indeed the two endpoints count the fewest and most large quotas one can
+take. A complete bipartite graph $K_{a,b}$ with $z$ isolates is feasible
+exactly when $S(n,k)$ meets $[a,a+z]$. The sides require disjoint labels
+and the isolates occupy precisely the vacancies.
+
+For $K_{d,d}$ every even $k$ works by halving the multiplicities.
+For $k=2m+1$ the criterion is $mq+\min(m,r)\ge d$. One side has at most
+$m$ labels, and the minimum sum of $m$ labels is at most $2dm/k<d$.
+In particular $K_{kt,kt}$ fails for odd $k$ at quota $2t$. For odd $d$,
+$\ch(K_{d,d})=2$ and $\ct(K_{d,d})=d+1$. At $k=d$ pairing fails, while
+for $k>d$ at most $d-1=2\floor{d/2}$ pairs are needed and fit on the
+two sides. Taking $d$ arbitrarily large disproves the unrestricted
+uniform conjecture in this regular family as well.
+
+\subsection{Repeated components and blow-ups}
+We use the following elementary matching criterion throughout. Replace
+each label by its slots, and join each vertex to all its allowed slots.
+A matching covering the vertices exists exactly when every vertex subset
+sees at least as many slots as its size. Indeed, follow alternating paths
+from a free vertex. Either a free slot is reached and the path augments
+the matching, or all reached slots have distinct mates in the reached
+vertex set, which also contains the free start. All its neighbor slots
+have been reached, contradicting the criterion. Equivalently, for every
+set of labels the number of vertices forced into the set is at most its
+total capacity.
+
+For $M\ge2$ disjoint copies of $K_{d,d}$ every $k\ge2$ works. Order the
+left sides by component and then the right sides in the same order.
+Neighboring vertices have positions differing by at least $(M-1)d+1$.
+For $M\ge3,\ k\ge3$ or $M=2,\ k\ge4$ each quota interval has length at
+most this difference. For $M=2,\ k=3$ each outer interval has length
+between $d$ and $2d$, so the middle one meets only the second left and
+first right sides. At $k=2$ take the halves.
+
+For $M\ge2$ stars $K_{1,d}$, $d\ge2$, and $k\ge3$, distribute centers
+evenly, with larger counts $c_i$ on larger quotas $n_i$. These counts
+fit since each coordinate of the decreasing balanced partition is
+nondecreasing in the total. A leaf can take any remaining slot outside
+its center's label. Leaves from two center labels see all slots. For
+leaves from label $i$ we need $n_i-c_i\le(M-c_i)d$, which follows from
+\[
+ n_i\le\ceil{M(d+1)/3}\le d\floor{2M/3}\le d(M-c_i).
+\]
+Here $\floor{2M/3}\ge M/2$ and $d\ge2$. At $k=2$ the imbalances are
+signed copies of $d-1$, so $M$ must be even or $d\le2$, and this suffices.
+
+Replace each vertex $i$ of a template by $b_i$ independent vertices and
+each edge by a complete join. A finite criterion is to choose independent
+supports $S_j$ in the template for labels $j$ such that
+\[
+ \sum_{i\in I} b_i\le\sum_{j:S_j\cap I\ne\varnothing}n_j
+ \qquad\text{for every set of parts }I .
+\]
+Copies in one part have identical allowed slots, so the matching criterion
+proves sufficiency. Necessity follows by taking the supports actually used.
+Write $H[t]$ when every part has size $t\ge1$.
+
+\paragraph{Odd cycles.}
+In $C_5[t]$ enlarge each support to an edge of the complementary cycle.
+Three such edges covering the cycle must form a two-edge path and a
+disjoint edge. The disjoint edge requires $2t$ places, impossible for
+$t\ge3$. For $t=1,2$ give it $2t$ and divide the middle part of the path
+evenly between the two end labels. For four labels order the parts along
+the complementary cycle. Each length is $t$ plus a nonnegative excess,
+and all excesses sum to $t$. The $i$th interval therefore lies in parts
+$i,i+1$. For $k\ge5$ all lengths are at most $t$.
+
+In $C_{2m+1}[t]$, $m\ge3$, order the parts by steps of two. Adjacent
+original parts now have cyclic distance $m$, so intervals of length
+at most $(m-1)t+1$ work. This covers $k\ge3$ for $m\ge4$ and $k\ge4$
+for $m=3$. For $C_7[t]$ at $k=3$ take supports
+$\{0,2,4\},\{1,3,5\},\{1,4,6\}$. One support, any two and all three
+contain respectively at least $3t,5t,7t$ vertices. Two quotas sum to
+at most $\ceil{14t/3}\le5t$. Matching from slots to vertices suffices.
+
+\paragraph{The Petersen graph.}
+Represent parts by the pairs of five points and join disjoint pairs.
+A pairwise intersecting family lies in a star or a triangle, since after
+$ab,ac$ the only pair avoiding $a$ is $bc$, which forces the triangle.
+For $k=3,\ t\ge3$ each quota exceeds $3t$. Three stars miss a pair
+outside their centers. For $t=1,2$ take two stars and the triangle on
+the other three points, splitting the common part of the stars evenly.
+For $k\ge4$ use the order
+\[
+ 01,\ 02,\ 03,\ 04,\ 34,\ 14,\ 13,\ 12,\ 23,\ 24 .
+\]
+Every three consecutive pairs intersect pairwise. For $k\ge5$ a length
+at most $2t$ meets at most three parts. For $k=4$ split each five-part
+half into rounded halves, each meeting at most three parts. Two colors
+fail on all these odd-cycle and Petersen blow-ups, the latter containing
+the cycle $01,23,04,12,34$.
+
+\section{Reduction to one or two independent sides}\label{sec:reduce}
+
+First take distinct labels if $n\le k$. If $n>k$ and $k\ge4d$, start
+with any partition of the correct sizes. For an endpoint $v$ of a
+monochromatic edge, exclude vertices in classes meeting $N(v)$ and
+vertices having a neighbor in the class of $v$. The exclusions include
+the old class and number at most $2dQ<n$ since $Q<2n/k$ (the case
+$d=0$ needs no repair). Exchanging $v$ with any unexcluded vertex
+strictly reduces the number of monochromatic edges.
+
+Under \eqref{eq:range} with $k<4\Delta$ we have
+$\ln\Delta>5\cdot10^6$, $k>\sqrt\Delta$ since $\ln\Delta\le\sqrt\Delta$,
+and $\ln k>2.5\cdot10^6$. Thus $k\ge K$, $x^{500}\le k\le x^{501}$ and
+\begin{equation}\label{eq:bridge}
+ \Delta/k<\frac{2\ln k}{2\cdot10^7}
+ \le\frac{501\ln x}{10^7}<\lambda .
+\end{equation}
+Theorem~\ref{thm:dp} deals with $n\ge k^{11/10}$. All that follows in
+this reduction uses only $k\ge K$ and $k<n<k^{11/10}$. Write
+\[
+ T=10Q^3,\qquad L=4Q^2,\qquad Z=1000Q^5 .
+\]
+We have $2\le Q\le2k^{1/10}$ and $k>10^8Q^8$. We may assume $d>k/4$.
+Any $Q^2$ vertices in a triangle-free graph contain an independent
+$Q$-set. Use a neighborhood of size at least $Q$ in the induced graph,
+or greedily delete closed neighborhoods of size at most $Q$.
+
+\begin{lemma}\label{lem:reduce}
+In deterministic polynomial time one can either realize the prescription
+or obtain one of the following descriptions.
+\begin{enumerate}
+\item[\textup{I.}] An independent set of size $d$ has at most $Z$ vertices
+outside it.
+\item[\textup{II.}] There is a partition $A,B,W$ with $A,B$ independent,
+of sizes $a,b$, and $|W|=w_0$, such that
+\[
+ 100Q^4\le a,b\le d+Q-2,\qquad w_0\le Q-2 .
+\]
+The bipartite graph $F$ of missing pairs across $A,B$ has maximum degree
+at most $L$. Every member of $W$ has at least $L-Q$ nonneighbors in
+each side.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Take a maximum neighborhood $X$ of size $d$. Outside it let $R$ be the
+vertices missing fewer than $T$ members of $X$ and $P$ the rest. Two
+members of $R$ have a common neighbor in $X$, so $R$ is independent.
+Each member has fewer than $T$ neighbors outside $X$.
+
+If $|P|\ge2T$, fill successive quotas from $R$ until fewer than the next
+quota remain. Give each remaining member of $R$ a separate quota with
+fillers from $P$. For this step the fillers in a class must themselves
+be independent. Fewer than $Q^2$ points have been used, and after
+excluding the neighbors of the root more than $Q^2$ choices remain,
+so the preceding greedy observation applies. Pack the remaining $P$
+into successive quotas until fewer than $Q^2$ points remain. Give each
+such point a separate quota with fillers from $X$, using fewer than
+$Q^3<T$ points there. Finish in $X$. The untouched $X$ alone needs at
+least $d/Q$ quotas, so all these separate placements have enough labels.
+
+Suppose $|P|<2T$. If $|R|<500Q^5$ we have I. Otherwise write $P_0$ for
+the vertices of $P$ having at most $|R|/2$ neighbors in $R$ and
+$P_1=P\setminus P_0$. If $|P_0|\ge Q-1$, take a shortest prefix of
+quotas of total at least $|R|$. Put as many vertices of $P_0$ as the
+excess, at most $Q-1$, separately in these quotas. Complete with $R$,
+choosing the fillers of the special classes first. Each such vertex
+has at least $|R|/2$ choices. Pack the rest of $P$ and finish with $X$
+as before.
+
+We may suppose $|P_0|\le Q-2$. Common neighbors in $R$ make $P_1$
+independent. A neighbor in $R$ of a member of $P_1$ shows that the latter
+has fewer than $T$ neighbors in $X$. Let $E$ be the union of these
+neighborhoods in $X$. Then $|E|\le2T^2$, and each member of $E$ misses
+at least $|R|/2$ members of $R$, by triangle-freeness. Put
+\[
+ A=(X\setminus E)\cup P_1,\qquad B=R,\qquad W=E\cup P_0 .
+\]
+If $|E|\ge Q-1$, take a shortest quota prefix of total at least
+$|R|+|P_0|$. Use all of $P_0$ and the required excess from $E$ separately
+with fillers from $R$, and complete the prefix with $R$. This uses fewer
+than $2Q^2$ special fillers. Give the remaining members of $E$ separate
+quotas with fillers from $X\setminus E$ and finish in $A$. There is
+room since $2T^2Q<d-2T^2$.
+
+Otherwise $|W|<2Q$ and each member misses at least $L$ points in each
+side, using $T-|E|\ge L$ for $P_0$ and independence of $X$ for $E$.
+If $|W|\ge Q-1$, take the shortest prefix of total at least $a$, add
+the excess from $W$ to side $A$ and the rest to $B$. Place these vertices
+separately, choosing their fillers before forming pure classes.
+Each side has many more than $2Q$ labels and fewer than $2Q^2$ fillers
+are needed. Otherwise move to $W$ a side vertex missing at least $L$
+points in the opposite side as long as possible, stopping at $|W|=Q-1$.
+Every moved vertex can use its former side as well. All filler sets retain
+at least $L-Q$ choices. Reaching $Q-1$ finishes the coloring in the same
+way. If we stop earlier, the side sizes are at least $100Q^4$ and
+$\Delta(F)\le L$.
+
+Finally suppose $b\ge d+Q-1$. Every vertex of $A$ has at least $Q-1$
+neighbors in $F$. A longest quota prefix of total at most $a$ leaves
+$j<Q$ vertices of $A$ in excess. Reserve separate classes for $W$ using
+at most $Q^2$ fillers from $B$. Use $j$ other following quotas with
+one center from $A$ each and the remaining vertices from its neighborhood
+in $F$. Choose the centers before filling the pure prefix. Used and
+reserved leaves and previous centers exclude at most $2Q^2L+Q<a$
+centers. The following quotas are plentiful since $b\ge100Q^4$.
+Complete the pure classes. Interchanging $A,B$ gives the other upper
+bound.
+\end{proof}
+
+In I, $n\le d+Z<2d-10Q$. In II we have $n\le2d+3Q-6$. This proves
+the constructive assertion of Theorem~\ref{thm:main}, subject only to
+Theorem~\ref{thm:dp}. Since $Q\le n/k+1$, every failure satisfies
+\begin{equation}\label{eq:nenv}
+ (k-3)n\le k(2\Delta-3).
+\end{equation}
+In particular the entire exceptional interval is small. For $k<4\Delta$
+under \eqref{eq:range}, \eqref{eq:bridge} gives
+\[
+ n\le\frac{2\Delta k}{k-3}\le3\Delta
+ <\frac{3k\ln k}{10^7}<k^{101/100},
+\]
+where $\ln k\le100 k^{1/100}$ follows by integration. In a failure
+$n>k$, so $z=n^{1/1000}\to\infty$ with $\Delta$ for any fixed
+$C\ge2\cdot10^7$ and $k>C\Delta/\ln\Delta$. In particular
+$z\ge2^{10^{20}}$ eventually and $Q\le2n^{1/101}\le z^{11}$ then.
+The argument below uses the stronger structural information of
+Lemma~\ref{lem:reduce} directly and needs no extra cutoff on $z$.
+
+\section{Integer tests for the last exceptional order}\label{sec:tests}
+
+Set both tests to false when $n\le k$, $k\ge4\Delta$ or
+\eqref{eq:nenv} fails. For the remaining integers, accept if some data
+in either of the following two alternatives pass the degree and
+realizability checks and admit no indicated packing. All multiplicities
+are nonnegative integers. In both tests all degrees must be at most
+$\Delta$. In $\F_{=}$ some occupied type or named vertex must have degree
+$\Delta$. A packing uses distinct vertices and available quotas, with
+every class independent.
+
+\subsection{One independent side}
+Take a triangle-free graph on $z_0\le\min(Z,n)$ named vertices.
+For the other $n-z_0$ vertices, forming an independent set, specify
+multiplicities by exact neighborhood among the named vertices. Every
+occupied neighborhood must be independent. Its size gives the degree
+of that type. Add to each named degree the multiplicities of all types
+containing that vertex.
+
+Test for a packing of at most $z_0$ quotas covering the named set.
+Enumerate the partition of the named set into nonempty parts, their
+quota sizes and the types of all fillers. Check independence and both
+sorts of multiplicities. The empty packing is included for $z_0=0$.
+Every coloring supplies such a packing, and every packing extends by
+partitioning the remaining independent set. No maximality condition on
+that set is needed.
+
+\subsection{Two independent sides}
+Use $a+b+w_0=n$, the size bounds in II with $\Delta$ in place of $d$,
+and a triangle-free graph on $W$. A base type consists of the side and
+the exact neighborhood in $W$, required to be independent. A profile
+also records, for every opposite base type, the number of neighbors
+of that type in the missing graph $F$, with sum at most $L$. Give
+profiles multiplicities totaling $a,b$ on the respective sides. A
+vertex on $A$ with neighborhood $U$ in $W$ and missing degree $m$ has
+degree $b-m+|U|$, and similarly on $B$. Compute degrees in $W$ from the
+multiplicities. Opposite types whose neighborhoods in $W$ intersect
+must have every pair missing. These conditions exclude exactly the
+possible triangles. One may also impose the nonneighbor counts in II.
+
+\paragraph{How many classes need inspection?}
+Include all classes meeting $W$ and, for each available size $s$, fewer
+than $s$ additional mixed classes meeting both sides. Require the remaining
+sizes on $A,B$ to be sums of complementary subfamilies of the remaining
+quotas, as in \eqref{eq:sums}. These classes use at most $P=3Q^2$
+vertices in total before pure completion. To see sufficiency of the
+search, start from a coloring. If there are $s$ mixed classes of size
+$s$ avoiding $W$, two of the $s+1$ partial sums of their $A$ counts,
+including zero, agree modulo $s$. Replace the intervening classes by
+pure classes on the same vertices. Repetition gives the bound, and
+pure completion proves the converse.
+
+\paragraph{Specifying the missing graph.}
+Put $J=10P(L+1)^2$ and $H=10(L+1)^4$. Name every vertex of a profile
+of multiplicity at most $J$, specify all its incident missing edges,
+and name their other endpoints. Allow identifications consistent with
+the profiles. Call these edges fixed. Two occupied opposite base types
+requiring all pairs missing each have multiplicity at most $L$, so
+check all their required pairs here.
+
+For each opposite pair of base types subtract the fixed incidences from
+the prescribed totals on both sides. Require equal residual totals.
+If their common value is at most $H$, specify all those edges as fixed
+as well, naming the endpoints. At every stage check simplicity of the
+fixed graph, consistency with multiplicities, and nonnegative residual
+degrees to each type at every named vertex. A vertex whose entire
+incidence list was specified must have zero residual degree. With $s_1$
+profiles and $s_2$ base types, at most $s_1J(1+L)+2s_2^2H$ side vertices
+need names. The others retain all their prescribed incidences.
+
+\paragraph{Testing the packing.}
+Enumerate the at most $P$ places, including the assignment of $W$.
+Require independence within $W$ and compatibility of every selected
+type with the members of $W$ in its class. Apply the following rules
+to the side vertices of each class.
+\begin{enumerate}
+\item A part on only one side can use any available vertices of the
+specified profiles, named or unnamed.
+\item With at least two vertices on each side require named vertices
+and all cross pairs fixed in $F$.
+\item With exactly one vertex on one side, either use a fixed star
+on named vertices or request a center of a profile of multiplicity
+greater than $J$ with leaf base types allowed by its counts. For a
+single edge allow both orientations.
+\end{enumerate}
+Require all concrete places distinct and available. Count the requested
+stars in the side totals for pure completion. In any realization one
+can choose these stars after the concrete places, one at a time.
+At most $P(L+1)$ centers are occupied or adjacent in $F$ to an occupied
+vertex. The requested profile has more vertices, so a center with all
+neighbors unused exists. Only the base types of the leaves matter for
+compatibility with $W$. Thus every packing found rules out the data.
+
+\paragraph{Realizing surviving data.}
+Pair the residual incidences arbitrarily within each pair of base types,
+temporarily allowing parallel edges. For a residual edge $uv$ in a
+repeated pair, take another residual edge $u'v'$ in the same pool, with
+both endpoints at distance greater than three from both $u,v$ in the
+current missing multigraph. Such a choice exists since at most
+$2L(1+L+L^2+L^3)<H$ edges meet the two balls, and each nonempty
+residual pool has more than $H$ edges. Replace the two edges by
+$uv',u'v$, preserving all profiles and fixed edges. Neither new pair
+was present. This decreases the total excess multiplicity. Repetition
+gives a simple graph, since the fixed graph was simple.
+
+Now make the same switch whenever a four-cycle contains a residual
+edge $uv$. A new four-cycle using only one new edge would contradict
+the distance bound. One using both would need the two removed pairs
+or same-side edges, both impossible in the simple bipartite graph.
+The four-cycle count decreases, so eventually every four-cycle consists
+of fixed edges. Every edge of a complete bipartite subgraph with at
+least two vertices on each side belongs to a four-cycle. Stars with
+a rare center are fixed as well. Consequently every packing in this
+realization would have been found. Conversely, extract the data from
+any failure in II. Every requested packing would lift to that original
+graph by the greedy choice of centers. Its data therefore survive.
+This proves exactness in both degree conventions.
+
+\subsection{Computing the onset}
+Lemma~\ref{lem:reduce} and the tests prove \eqref{eq:onset}. For clarity,
+the maximum can also be evaluated using intervals and congruences.
+Fix $Q\le\ceil{(2\Delta-3)/(k-3)}$, choose $q=Q$ or $Q-1$ and impose
+the division and remainder conditions. All finite choices above have
+bounds depending only on $Q$. After these choices, the degree,
+multiplicity and packing conditions are logical combinations of linear
+integer constraints with quantified counts for pure completion.
+In particular the products of incidence counts by multiplicities
+have fixed incidence coefficients.
+
+To eliminate one existential variable, distribute into conjunctions of
+weak inequalities and congruences, expanding negated congruences by
+residues and handling universal quantifiers by negation. Take a common
+positive multiple $M$ of its nonzero absolute coefficients. Substitute
+$y/M$ for the variable, impose $M\mid y$, and multiply each affected
+relation, including its modulus, by $M$ divided by the corresponding
+absolute coefficient. Bounds and congruences on $y$ now have unit
+coefficients up to sign. Split into residues modulo the common period.
+If lower bounds occur, select a largest one by disjunction and test the
+first period of integers from it against all bounds and congruences.
+Without lower bounds one may take any permitted residue sufficiently
+negative. Iterating leaves intervals intersected with residue classes
+for $n$ at fixed $\Delta,k$. Taking the largest allowed representative
+in each gives the same maximum. No polynomial time bound for these
+integer tests is asserted.
+
+\section{The second-order upper bound}\label{sec:second}
+
+A gap between two consecutive attainable totals determines how many
+vertices must cross the cut. The degree bound limits the number of
+places missing from each class that makes such a transfer. We first
+separate these two quantities.
+
+\subsection{The gap in the subset sums}
+Case I already gives both bounds of Theorem~\ref{thm:sharp}. In II, if
+$[a,a+w_0]$ meets $S(n,k)$, allocate a corresponding total to $A$ and
+the complement to $B$. Put the appropriate number of members of $W$
+separately on each side, with fillers chosen there before the pure
+classes. Each has at least $L-Q$ choices and fewer than $Q^2$ are
+used. Each side has more than $Q$ labels. Hence assume the interval
+is missed, and let $T_0,T_1$ be the consecutive attainable totals
+bracketing it.
+
+Take the last index $i$ in \eqref{eq:sums} whose upper endpoint is below
+$a$. The next lower endpoint exceeds $a+w_0$. Both $i$ and $k-i-1$
+exceed $2Q$, since $a,b\ge100Q^4$ and each quota is at most $Q$.
+The difference of these two endpoints is
+\[
+ T_1-T_0=q-\min(i,r,k-i-1,k-r-1).
+\]
+Indeed this follows by subtracting $\min(i,r)$ from
+$q+\max(0,r-k+i+1)$. As the difference is at least two, the minimum
+is $r$ if $r\le k/2$ and $k-r-1$ otherwise. Thus the difference is
+$p-\nu$. Write
+\begin{equation}\label{eq:gap}
+ l=a-T_0,\qquad s=T_1-a-w_0,\qquad l+s+w_0=p-\nu .
+\end{equation}
+In particular $l,s\ge1$ and $\nu<p$. For the total $T_0$ it suffices
+to construct $l$ disjoint independent $p$-sets, each with one vertex of
+$A$ and the rest from $B\cup W$. Give these sets labels on the side
+of total $n-T_0$, pad remaining members of $W$ separately from $B$,
+and finish purely. There are more than $2Q$ labels of size $p$ on
+each side since at most $\nu$ labels have another size. The special
+classes and the padding together consume fewer than $Q^2$ points
+of $B$. For $T_1$ the reverse construction uses $s$ centers in $B$.
+
+If $b-\Delta\ge p-1$, each member of $A$ has at least $p-1$ missing
+neighbors in $B$. Greedily choose the $l$ centers so that no center
+has a missing pair to an already used leaf. At most $Q^2L+Q<a$
+centers are excluded. The reverse argument applies if
+$a-\Delta\ge p-1$. Therefore a failure requires
+\begin{equation}\label{eq:deficits}
+ \begin{aligned}
+ c_A&=\Delta+p-1-b\ge1,\qquad c_B=\Delta+p-1-a\ge1,\\
+ Z_0&=2\Delta+3p-n=2+\nu+l+s+c_A+c_B .
+ \end{aligned}
+\end{equation}
+This proves $Z_0\ge6$ with an algorithm whenever the inequality fails.
+
+\subsection{An independent set estimate}
+We include a constructive form of the logarithmic gain for triangle-free
+graphs, in the spirit of Shearer's estimate \cite{Shearer}.
+\begin{lemma}\label{lem:ind}
+A triangle-free graph on $m$ vertices of average degree $w$ has a
+polynomial-time constructible independent set of size at least $m g(w)$,
+where $g(w)=\ln(1+w)/(4w)$ for $w>0$ and $g(0)=1/4$.
+\end{lemma}
+\begin{proof}
+The representation $g(w)=\frac14\int_0^1(1+tw)^{-1}\,dt$ shows that
+$g$ is decreasing and convex. Removing $N[v]$ deletes precisely
+$\sum_{u\sim v}\deg u$ edges, since $N(v)$ is independent. By the
+tangent inequality the loss of the potential $mg(w)$ is at most
+\[
+ (\deg v+1)g(w)+g'(w)
+ \left(w(\deg v+1)-2\sum_{u\sim v}\deg u\right).
+\]
+The formula applies to an empty remainder by multiplying the tangent
+bound by the remaining order first. Averaging over $v$ and using
+$\sum_v(\deg v)^2\ge mw^2$ bounds the average loss by
+\[
+ (w+1)g(w)+(w^2-w)g'(w)
+ =\frac14\left(\frac{2\ln(1+w)}w+\frac{w-1}{w+1}\right)\le\frac34
+\]
+with the continuous interpretation at zero. Keep a vertex with loss
+at most one and recur on the remainder.
+
+For rational comparisons approximate each potential within $1/16$,
+and take an estimated loss at most $7/8$. For $y=w/(2+w)$ use
+$\ln(1+w)=2\sum_{i\ge0}y^{2i+1}/(2i+1)$, with tail after $t$ terms at
+most $2y^{2t+1}/(1-y^2)$. At positive average degree $2/m\le w\le m$
+and $1-y\ge1/(m+2)$. Taking $t=(m+2)^3$ makes the tail times $m/(4w)$
+less than $1/16$ by $1-a\le e^{-a}$. These sums have polynomial bit
+length.
+\end{proof}
+
+\subsection{Paying for the transfers}
+Fix $j\ge10$ and $p\ge2^{10^6j^2}$. We may suppose $Z_0<3\sqrt p$.
+Then $w_0>p-3\sqrt p$, $|a-b|<3\sqrt p$ and
+\[
+ m_0=\min(a,b)>\Delta-3\sqrt p>10^7Q^8
+\]
+by \eqref{eq:deficits}, $d>k/4$ and $k>10^8Q^8$. Put
+$c=\min(c_A,c_B)$ and $b_*=p-1-c$. On one side every vertex has at
+least $b_*$ missing neighbors. On the other side at least $m_0/(2L)$
+vertices do. Indeed if only $M$ reach $b_*$ there, of total size $m_2$,
+the sum of missing degrees there is at most $(b_*-1)m_2+ML$.
+Comparison with $b_*$ times the first side's size proves the claim,
+since $3p\sqrt p<m_0/2$.
+
+Split $W$ into $X$ consisting of vertices with at most $L$ neighbors
+in $B$, and $Y=W\setminus X$. No member of $Y$ has a neighbor in $A$,
+since it would force more than $L$ missing pairs at that neighbor.
+We claim that in a failure
+\begin{equation}\label{eq:xy}
+ |X|<lc+\frac p{4j}+3\sqrt p,\qquad
+ |Y|<sc+\frac p{4j}+3\sqrt p .
+\end{equation}
+For the first inequality forbid as leaves all neighbors of $X$ in $B$,
+at most $QL$ vertices. Choose successive distinct centers in $A$ of
+missing degree at least $b_*$ with no missing pair to a forbidden or
+previously used leaf. This excludes at most
+$(QL+Q^2)L+Q<m_0/(2L)$ candidates. If the center has $m'\ge p-1$
+missing neighbors, use $p-1$ as leaves. Otherwise use all $m'$.
+The center then has at most $\Delta-b+m'\le c_A<3\sqrt p$ neighbors
+in $W$, and it needs at most $c$ more points.
+
+If the first inequality in \eqref{eq:xy} fails, at least $p/(4j)$
+points of $X$ remain after excluding previously used points and the
+neighbors of the center. They all avoid the chosen leaves. In this
+pool a neighborhood of size at least $3\sqrt p$ suffices. Otherwise
+Lemma~\ref{lem:ind} and monotonicity give an independent set of size
+at least
+\[
+ \frac{p}{4j}g(3\sqrt p)
+ \ge \frac{\sqrt p\,\ln p}{96j}\ge3\sqrt p .
+\]
+The last inequality uses the cutoff on $p$ and $\ln2\ge1/2$. Take the
+needed number of points. This constructs all $l$ special classes,
+contradicting failure. For the second inequality reverse the sides,
+using $Y$ and $s$ instead of $X$ and $l$. The forbidden leaf set in
+$A$ is now empty.
+
+Adding \eqref{eq:xy} and using $\sqrt p\ge18j$ gives
+\[
+ (l+s)c>p-p/(2j)-9\sqrt p\ge(1-1/j)p .
+\]
+By \eqref{eq:deficits},
+\[
+ Z_0\ge l+s+2c\ge2\sqrt{2(l+s)c}>2\sqrt{2(1-1/j)p}.
+\]
+This proves \eqref{eq:sqrt}. Every step needed when a sufficient
+inequality holds is constructive. In particular the transfers can be
+attempted in both directions without computing any logarithmic cutoff.
+
+\section{Sharp constructions and the uniform limit}\label{sec:examples}
+
+\subsection{Missing edges in a complete cut}
+Take independent sides of size $a$ with all cross edges except an
+$h$-regular bipartite graph without four-cycles. Adjoin a disjoint
+triangle-free graph $W$ of order $w_0$ and independence number $\alpha$.
+An independent class meeting both sides must use a singleton on one
+side and at most $h$ points on the other. Thus if $h+1+\alpha<q$,
+feasibility requires $S(n,k)\cap[a,a+w_0]\ne\varnothing$. This remains
+true for $h=0$.
+
+For example take odd $k$, equal quota $p\ge3$, $w_0=p-2$,
+$a=(k-1)p/2+1$ and $h=p-2-\alpha$. The interval lies strictly between
+multiples of $p$. On $\Z/a\Z$ use the missing shifts $2^i$,
+$0\le i<h$, with $a>2^{h+1}$. Nonzero ordered differences are distinct
+by their signs and powers of two dividing them, with no wraparound
+collision. Hence two vertices cannot have two common missing neighbors.
+For large $k$ we have $d=a-h$ and
+\[
+ n-2d=3p-6-2\alpha .
+\]
+Already $p=3$ and a single isolated point give $n=2d+1$. Taking $W$
+empty instead, $a=kp/2$, even $p\ge4$, odd $k$ and $h=p-2$ gives a
+regular bipartite failure at $n=2d+2p-4$, since $p\nmid a$.
+The following connected construction gives the sharp second term.
+
+\subsection{A connected bipartite family}
+Let $t\ge3$ be odd and set
+\[
+ p=2t^2+2t,\qquad k=2m+1\ \text{an odd multiple of }t,\qquad
+ N=mp+t,\qquad b_*=p-t-2 .
+\]
+Take $k$ large enough that $N/t^2>10p^3$. We have $t^2\mid N$ since
+$N=2mt^2+kt$. On two copies $A,B$ of $\Z/N\Z$ insert every cross edge
+except the pairs $(i,i+s')$ with $s'\in S$. To define $S$, let $P$
+be the least multiple of $t^2$ at least $2b_*$ and put
+\[
+ S=\{i+Pi^2:0\le i<b_*\}.
+\]
+Here $P\le3b_*$, $2\max S<10p^3<N$, and $S$ covers all residues modulo
+$t^2$. Equal ordered differences modulo $N$ agree as integers. Reduction
+modulo $P$ recovers $i-j$ since $|i-j|<P/2$, and division then recovers
+$i+j$ for $i\ne j$. Hence the missing graph has no four-cycle.
+
+Add independent sets $X,Y$ of $t^2$ vertices each indexed by residues
+modulo $t^2$, with no edges between them. Join each member of $A$ to
+its residue in $X$ and each member of $B$ to its residue in $Y$.
+The bipartition is $A\cup Y,B\cup X$. Two vertices in the same original
+side have a common actual neighbor on the other side since $2b_*<N$.
+All added degrees are $N/t^2$, so the graph is connected and
+\[
+ d=\Delta=N-b_*+1,\qquad n=2N+2t^2=kp .
+\]
+
+Every class must meet $A$ or $B$ since $2t^2<p$, and it cannot contain
+two vertices from each. Call a class an $A$-class or a $B$-class according
+to the larger contribution, resolving ties arbitrarily. One type, say
+$A$, has at most $m$ classes. These cover at most $mp$ members of $A$.
+Thus at least $t$ different $B$-classes contain one member of $A$ each.
+For any such member, its $b_*$ missing neighbors in $B$ collectively
+see all of $Y$. Omitting $u$ of them frees at most $u$ members of $Y$,
+because each omitted point has only one neighbor there. Thus $B$ and
+$Y$ together contribute at most $b_*$ to the class, which needs at
+least $p-1-b_*=t+1$ points of $X$. This requires $t(t+1)>t^2$ points.
+The reverse case uses that $-S$ also covers the residues. We obtain
+\begin{equation}\label{eq:example}
+ 2\Delta+3p-n=4t+6,\qquad 4t\le2\sqrt{2p}\le4t+2 .
+\end{equation}
+In particular $n=2d+3Q-6-2\sqrt{2Q}+O(1)$ with equal quotas.
+
+\subsection{Proof of the limit superior}
+Fix any $C\ge2\cdot10^7$. For $k>C\Delta/\ln\Delta=\Delta/w$ every
+failure is covered by the preceding upper bounds. In particular
+\[
+ p\le n/k+1\le2w+3pw/\Delta+1,\qquad p\le2w+2
+\]
+for large $\Delta$, since $3w(2w+2)\le\Delta=e^{Cw}$. Fix $j\ge10$
+and take $w\ge2^{10^6j^2}$. When $p$ reaches this cutoff, monotonicity
+of $3p-2\sqrt{2(1-1/j)p}$ on $[1,\infty)$ gives
+\[
+ n-2\Delta\le6w+6-4\sqrt{(1-1/j)w}.
+\]
+For smaller $p$ the bound $n-2\Delta\le3w$ suffices. Take the limit
+superior first and then let $j$ tend to infinity.
+
+For the reverse inequality choose in the connected family the least
+odd multiple $k$ of $t$ at least $4e^{Cp/2}/p$. It is less than that
+quantity plus $2t$, so
+\[
+ \Delta=kp/2-t^2-p+t+3,\qquad e^{Cp/2}<\Delta<3e^{Cp/2}
+\]
+for large $t$. Indeed $e^{Cp/2}\ge(Cp/2)^6/720>100p^5$, also giving
+$N/t^2>10p^3$. Thus $w>p/2>\Delta/k$, so the strict palette condition
+holds, and $0<w-p/2<2/C$. Since $p/2=t^2+t$, we have
+$t\le\sqrt w<t+1$. Substitution of \eqref{eq:example} proves the
+reverse bound in \eqref{eq:limsup}. This proves Theorem~\ref{thm:sharp}
+and the sharpness assertion of Theorem~\ref{thm:main}.
+
+\subsection{The color scale at arbitrarily large orders}
+For completeness a finite alteration shows that the order of the
+palette bound cannot be reduced even far above the threshold.
+For $\Delta\ge2^{20}$ and any $N\ge\Delta^4$ select edges independently
+with probability $\Delta/(4N)$. The mean number of vertices of degree
+greater than $\Delta$ is at most $N/4$ by the degree expectations,
+and the mean triangle count is at most $\Delta^3/384$. The probability
+that their sum reaches $N/2$ is at most $1/2+1/(192\Delta)$.
+For $a=\ceil{64N\ln\Delta/\Delta}\le N$ the probability of an independent
+$a$-set is at most
+\[
+ \binom Na e^{-\Delta a(a-1)/(8N)}
+ \le\exp\bigl(a(1+\ln(N/a)-\Delta(a-1)/(8N))\bigr)<1/4 .
+\]
+Here $a!\ge(a/e)^a$ by integration, $a-1\ge32N\ln\Delta/\Delta$
+and $\ln(N/a)\le\ln\Delta$. Avoid both bad outcomes and delete the
+high-degree vertices and one vertex of every original triangle.
+More than $N/2$ vertices remain and the independence number is below
+$a\le65N\ln\Delta/\Delta$. Even ordinary coloring requires more than
+$\Delta/(130\ln\Delta)$ colors. A disjoint star makes the maximum
+degree exactly $\Delta$ if desired.
+
+\section{Deterministic sampling at large orders}\label{sec:sampling}
+
+We turn to Theorem~\ref{thm:dp}. A global deviation probability that is
+small in $k$ need not be small compared with $1/n$. We use bounded
+blocks and impose tests simultaneously by a finite resampling table.
+The next two lemmas give the details of the moment and table arguments
+used here, adapting \cite{WPhyp} and the resampling method of \cite{MT}.
+
+\begin{lemma}[Moments]\label{lem:moment}
+Let $P$ be a sum of nonnegative multiples of indicators, each depending
+on at most four independent variables from a common independent family.
+Write $\mu=\E P$. For every fixing of at most $4h$ variables in their
+supports suppose the conditional mean of the sum of terms touching
+at least one fixed variable is at most $U$. For even $h\ge2$,
+\begin{equation}\label{eq:moment}
+ \E(P-\mu)^h\le(4h)^{3h}\bigl(\max(\mu,U)U\bigr)^{h/2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expand the centered product, joining two positions when their variable
+sets meet. A singleton component gives expectation zero. In any other
+tuple order the components consecutively, taking each position after
+the first in a component to meet an earlier position there. At most
+$h!2^h$ orders and choices of starts suffice. Bound an absolute centered
+term by the term plus its mean. After the preceding variables are
+exposed, the sum of conditional means over choices at a start is at
+most $2\mu$, since these terms avoid the preceding variables. At any
+other position the sum is at most $2U$ by hypothesis and averaging
+over the same fixed set for the unconditional means. Summing backwards
+gives $(2\mu)^j(2U)^{h-j}$ for $j\le h/2$ starts. Summing over the
+orders and starts gives \eqref{eq:moment}.
+\end{proof}
+
+\begin{lemma}[Simultaneous tests]\label{lem:table}
+Let the integer $b\ge2$ be a parameter. Each of $m$ tests on independent
+finite random variables uses a specified set of variables meeting at
+most $b^{20}$ test sets, including itself. Suppose each test has a
+nonnegative witness on its variables, at least one whenever the test
+fails, of expectation at most $b^{-400}$. All tests can be satisfied.
+The construction is deterministic polynomial time when $b,m$, the
+number of variables and the costs of testing and evaluating conditional
+witness means are polynomially bounded, with polynomial-bit rational
+arithmetic and polynomially many successive choices per variable.
+\end{lemma}
+\begin{proof}
+Discard constant tests, which cannot fail. For $m>0$ take the least
+positive $\ell$ with $b^\ell\ge2m$. Give each variable independent
+copies in rows $0,\ldots,2\ell$. Start at row zero. Whenever a test
+fails, log the occurrence and advance all its variables one row.
+
+The history of an occurrence consists of itself and all earlier
+occurrences linked to it by time-increasing chains of intersections.
+At the first history of size at least $\ell$, take the history if its
+size is at most $2\ell$. Otherwise take the union of earlier histories
+whose terminal occurrences intersect the last test, adding them until
+the union first reaches size $\ell$. They cover its strict predecessors
+and each has size less than $\ell$. In either case the selected set is
+closed under predecessors, has size in $[\ell,2\ell]$, and all maximal
+occurrences meet the last test.
+
+Use the last label as an extra unweighted root. Read the selection
+backwards, attaching each occurrence below a deepest already present
+intersecting node. Such a node exists by maximality or a later
+intersection. Occurrences using a given variable have distinct depths,
+the earlier one deeper. By predecessor closure the row for that variable
+at a node equals the number of deeper nonroot nodes using it. Thus the
+tree specifies disjoint table cells at all nonroot nodes.
+
+Enumerate ordered rooted trees of these sizes with intersecting labels
+on each edge and no intersections at equal depth among nonroot nodes.
+Assign rows by the depth rule. The expected sum of products of the
+nonroot witnesses is at most
+\begin{equation}\label{eq:tree}
+ m\sum_{i=\ell}^{2\ell}4^{i+1} b^{20i} b^{-400i}<1 .
+\end{equation}
+A traversal recording descents and ascents gives the shape bound.
+The geometric sum uses $m\le b^\ell/2$. Fix the cells successively by
+conditional expectation, never increasing the sum. Products factor
+over nodes by disjointness, also after partial exposure of a cell.
+The selected history would contribute at least one, now impossible.
+Uses of a single variable or test form a chain, so the table suffices
+and fewer than $m\ell$ advances of tests are needed. The enumeration
+is polynomial since $b^\ell\le2mb$. For a variable sampled by successive
+choices one may expose its values one choice at a time.
+\end{proof}
+
+\subsection{Blocks and numerical parameters}
+Assume \eqref{eq:pars}--\eqref{eq:dp} throughout the large-order proof.
+Partition the vertices into fixed blocks of size $N$ with
+\[
+ kx^{50}\le N\le2kx^{50},\qquad B=N/k .
+\]
+Take successive groups of size $kx^{50}$ and merge any short remainder
+into the preceding group. This is possible since $k^{1/10}\ge x^{50}$.
+Edges may cross blocks. Write $\Omega$ for the universe of at most $Nk$
+names appearing in a given block. Set
+\begin{equation}\label{eq:time}
+ \begin{aligned}
+ h&=10^6,\quad \theta=x^{-10},\quad u_i=(1-\theta)^i,\quad
+ T_*=\min\{i:u_i\le x^{-4}\},\\
+ p_*&=x/k,\qquad \eta=1/800 .
+ \end{aligned}
+\end{equation}
+For $i\le T_*$ we have $u_i\ge x^{-4}/2$, and
+$T_*\le1+4x^{10}\ln x\le x^{11}$, $\sum_{i<T_*}\theta u_i\le1$.
+We use repeatedly
+\begin{equation}\label{eq:slack}
+ x\ge2^{4096},\quad x^{500}\le k\le x^{501},\quad
+ \lambda\ge1/4,\quad 10^{30}(1+\ln x)^{10}\le x^{1/4}.
+\end{equation}
+For the last inequality $(1+y)^{10}e^{-y/4}$ is decreasing for
+$y=\ln x\ge2048$ and the estimate holds at $2048$ by $2049<2^{12}$
+and $e>2$.
+
+\section{Fractional choices with slack on every cut}\label{sec:frac}
+
+At time $i$ write $u=u_i$ and let $\cU$ be the uncolored vertices.
+Each $v\in\cU$ has weights $p_{vc}$ on its list, supported on names
+compatible with all permanent choices. Use zero for absent names.
+Initially the listed weights are $1/k$. Put $m_v=\sum_c p_{vc}$ and
+$p_v(I)=\sum_{c\in I}p_{vc}$. In a block let $f$ be the number of
+uncolored vertices and define, using the original lists,
+\[
+ \begin{aligned}
+ d_c&=\frac{|\{v\text{ in the block}:c\in L(v)\}|}{N},
+ &R&=\{c\in\Omega:d_c\le1/2\},\\
+ r_0&=\sum_{c\in R}d_c,& r_*&=\max(1,r_0).
+ \end{aligned}
+\]
+In particular $\sum_c d_c=k$. Tracking $R$ as a single set will allow
+us to take complements even when the block has far more than $k$ names.
+
+For indices $A,C$ each a singleton or $R$ use the block sums
+\[
+ M_A=\sum_v p_v(A),\qquad
+ P_{AC}=\sum_v\sum_{\substack{c\in A,\ e\in C\\c\ne e}}p_{vc}p_{ve}.
+\]
+Here and below a block sum runs over its current uncolored vertices.
+A superscript $0$ denotes the initial value. Write a singleton index
+without braces. Use $b_c=B$, $b_R=Br_*$ and the pair scales
+\[
+ b_{ce}=B/k,\qquad b_{Rc}=b_{cR}=B,\qquad b_{RR}=Br_* .
+\]
+The initial sums are at most these scales by $p_{vc}^0\le1/k$ and
+$m_v^0=1$. The set index $R$ keeps its own scale even if it is a singleton.
+
+We shall maintain the following bounds.
+\begin{equation}\label{eq:inv}
+ \begin{aligned}
+ &p_{vc}=0\ \text{or}\ 1/k\le p_{vc}\le p_*,
+ \qquad |m_v-1|\le\eta,\qquad |f/u-N|\le x^{-3}N,\\
+ &|M_A/u-M_A^0|\le\eta b_A,\qquad
+ P_{AC}/u-P_{AC}^0\le3\eta b_{AC}.
+ \end{aligned}
+\end{equation}
+For pairs involving $R$ the last error is bounded in absolute value.
+For singleton pairs we impose an aggregate lower bound. With
+$a_+=\max(a,0)$ we require
+\begin{equation}\label{eq:loss}
+ \sum_{e\in J_0\setminus\{c\}}\pos{P_{ce}^0-P_{ce}/u}
+ \le3\eta B\qquad (|J_0|\le4k).
+\end{equation}
+Only individual statistics and an account of discarded weight will
+be tested to obtain \eqref{eq:loss}.
+
+\begin{lemma}\label{lem:slack}
+Assume \eqref{eq:inv}--\eqref{eq:loss} and write
+$\pi_{vc}=p_{vc}/m_v$. For $I\subseteq\Omega$ of size $0<t<k$ put
+\[
+ D_I=\sum_{c\in I}d_c,\quad M=k-D_I,\qquad
+ g(I)=\begin{cases}t& t\le k/2,\\ M&t>k/2.\end{cases}
+\]
+Then $M\ge k-t$ and
+\begin{equation}\label{eq:two}
+ \sum_v\pi_v(I)^2\le \bigl(t-g(I)/8\bigr)f/k .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The left side is the expected number of vertices whose first two
+independent proposals both lie in $I$. For $t\le k/2$, the initial
+square sum is at most $Bt^2/k$ since each initial row assigns at most
+$t/k$ to $I$. After division by $u$, the off-diagonal increase is at
+most $3\eta Bt^2/k$ and the current diagonal is at most
+$p_*(1+\eta)tB$. Normalization costs at most $(1-\eta)^{-2}$.
+The result is less than $0.51tB$ in these units, proving the claim.
+
+Suppose $t>k/2$. For $J=\Omega\setminus I$ write
+\begin{equation}\label{eq:sign}
+ {\bf1}_J={\bf1}_R+\sum_{c\in J\setminus R}{\bf1}_{\{c\}}
+                   -\sum_{c\in I\cap R}{\bf1}_{\{c\}} .
+\end{equation}
+There are at most $2M$ positive and $2M$ negative singletons. Indeed
+$\sum_{c\in J}d_c=M$, and each member of $I\cap R$ contributes at
+least $1/2$ to $t-D_I\le M$. Also $r_*\le2M$, since
+$\sum_{c\in I\cap R}d_c\le M$ and $M\ge1$.
+
+In units of $Bu$, the sum of $\pi_v(J)$ is at least
+$(1-6\eta)M/(1+\eta)$ by \eqref{eq:inv}. Let
+$Y=\sum_v p_v^0(J)^2/B\le M$, using all initial rows. Expand the
+off-diagonal square by \eqref{eq:sign}. Use the absolute estimates
+for $RR$ and the two cross terms with $R$, the upper estimates for
+positive singleton products, and \eqref{eq:loss} row by row for negative
+ones. The upper error in the same units before normalization is at most
+\[
+ 3\eta(2M+8M+16M^2/k+4M)\le90\eta M .
+\]
+The diagonal adds at most $p_*(1+6\eta)M$. Dividing by $(1-\eta)^2$
+bounds the normalized square sum in these units by $Y+0.12M$.
+
+Initially each mass on $J$ is at least $(k-t)/k$. The function
+$2z-z^2$ increases on $[0,1]$ and dominates $z$ there. Thus
+\[
+ 2M-Y\ge\max\{M,3(k-t)/2\}\ge(k-t)+M/3.
+\]
+The current estimates give
+\[
+ \frac{\sum_v(2\pi_v(J)-\pi_v(J)^2)}{Bu}
+ \ge k-t+0.18M
+ \ge (k-t+M/8)\frac{f}{kBu}.
+\]
+The last comparison uses $k-t\le M$, so the count error is at most
+$(k-t+M/8)x^{-3}$. Subtract from the actual $f$ to obtain \eqref{eq:two}.
+\end{proof}
+
+\subsection{A flow for the trials}
+There is a fractional assignment of row sums one and column sums at
+most $f/k$ with entries at most $2\pi_{vc}$. Indeed for any set $I$
+of fewer than $k$ names the amount forced into $I$ is at most
+\[
+ \sum_v\max(0,1-2\pi_v(I^c))
+ \le\sum_v\pi_v(I)^2\le |I|f/k .
+\]
+For $I=\varnothing$ this is immediate, and at $|I|\ge k$ the total
+suffices. To see that these are all cut conditions, join a source to
+rows with capacity one, rows to names with the indicated entry caps,
+and names to a sink with capacity $f/k$. Fixing $I$ on the source side
+costs $|I|f/k$ plus, at each row, the smaller of one and its capacity
+to $I^c$ in a minimum such cut.
+
+Round the entry caps up to multiples of $k^{-3}$, keeping zeros zero.
+Scale by $k^3$ and send integer flow along residual paths, allowing
+reversals. If no path exists the reachable set gives a cut whose
+capacity equals the flow. Hence at most $fk^3$ augmentations suffice
+to saturate the rows. In the original units we obtain
+\begin{equation}\label{eq:z}
+ \sum_c z_{vc}=1,\qquad \sum_v z_{vc}\le f/k,\qquad
+ 0\le z_{vc}\le4p_{vc}.
+\end{equation}
+The last bound follows from \eqref{eq:inv} and the lower bound $1/k$
+on positive weights. The grid prevents denominator growth when the
+flow is recomputed at each step.
+
+\section{Controlling conflicts and discarded weight}\label{sec:weights}
+
+\subsection{One step}
+Call $a=(v,c)$ a position and write $a\sim b$ for a forbidden pair on
+an edge between uncolored vertices. A position has at most one partner
+at each neighbor. Independently at every uncolored vertex make one
+categorical trial, choosing $c$ with probability $\theta z_{vc}$ and
+remaining idle with probability $1-\theta$. Accept every nonidle trial
+having no conflicting trial, making that name permanent. Reject both
+ends of each conflict.
+
+For each position put
+\[
+ t_a=\theta\sum_{b\sim a}z_b,\qquad
+ \widehat p_a=p_a(1+t_a),\qquad \ell'_a=\ell_a+t_a,\qquad \ell_a^0=0 .
+\]
+At a vertex still uncolored delete the weight if any conflicting
+position was tried, even if that trial was rejected. Otherwise use
+$\widehat p_a$, discarding it if it exceeds $p_*$. Call the last
+operation truncation and let $e_a$ be the mass it discards, zero
+elsewhere. The support is compatible with all permanent choices.
+On positions of positive retained weight, $\ell_a\le2\ln x$ since
+$\ln(1+t)\ge t/2$ for $0\le t\le1$ and the weight has grown by a
+factor at most $x$. At truncation $\ell'_a>\ln x$ since
+$\ln(1+t)\le t$. For each surviving vertex record
+$g'_v=g_v+\sum_{a\text{ at }v}e_a$, starting at $g_v^0=0$.
+
+The two weighted conflict sums we need are
+\[
+ E_v=\sum_{a\text{ at }v}p_a\sum_{b\sim a}p_b,\qquad
+ E_A=\sum_{\substack{a=(v,c),\ v\text{ in block}\\c\in A}}
+           p_a\sum_{b\sim a}p_b .
+\]
+The second endpoint may lie outside the block. In addition to
+\eqref{eq:inv}--\eqref{eq:loss} we maintain
+\begin{equation}\label{eq:energy}
+ E_v\le2\lambda u,\qquad E_A\le2\lambda b_Au^2,\qquad
+ g_v\le1/900,\qquad d_i(v)\le2k\lambda u ,
+\end{equation}
+where $d_i(v)=|N(v)\cap\cU|$ is tracked for every vertex, colored or
+uncolored. The initial conflict and degree inequalities hold with
+factor one in place of two by $d/k\le\lambda$ and the matching property.
+
+\subsection{Estimates before truncation}
+Assume the bounds through the start of the step. The table lists the
+statistics to be estimated, their scale $S$, and the number $j$ of
+vertices required to survive in each summand. In row statistics ignore
+the survival of the root itself and apply the result only if it survives.
+In a column sum $a\in A$ abbreviates the restriction in $E_A$.
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Statistic & $S$ & $j$\\
+\midrule
+$m_v,\ \sum_{a\text{ at }v}p_a\ell'_a$ & $1$ & $0$\\
+$f$ & $Nu$ & $1$\\
+$d_i(v)$ & $ku$ & $1$\\
+$M_A,\ \sum_{a\in A}p_a\ell'_a,\ \sum_v g_v p_v(A)$ & $b_Au$ & $1$\\
+$P_{AC}$ & $b_{AC}u$ & $1$\\
+$E_v$ & $u$ & $1$\\
+$E_A$ & $b_Au^2$ & $2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Use the old $g_v$ and updated $\ell'_a$ as fixed coefficients on
+\emph{both} sides of the comparison. Write $H_0$ for the resulting
+input statistic and $H_1$ for the output before truncation. For the
+degree statistic the output is $d_{i+1}(v)$.
+
+\begin{lemma}\label{lem:step}
+A deterministic polynomial-time choice of the trials satisfies
+\begin{equation}\label{eq:step}
+ |H_1-(1-\theta)^jH_0|\le x^{-15}S
+\end{equation}
+for all the indicated statistics, with only the upper inequality
+required for the two energies. The increments $a_A$ of permanent
+counts in $A$ and the total increment $a_{\rm all}$ in a block satisfy
+\begin{equation}\label{eq:incr}
+ |a_A-\theta\sum_v z_v(A)|\le x^{-15}b_Au,\qquad
+ |a_{\rm all}-\theta f|\le x^{-15}Nu .
+\end{equation}
+Here $z_v(A)=\sum_{c\in A}z_{vc}$.
+\end{lemma}
+
+\begin{proof}
+We bound each change by sums of indicators of individual trials and
+pairs of trials, so we can apply Lemma~\ref{lem:moment}.
+
+\paragraph{Loss indicators.}
+A summand has a nonnegative coefficient and zero, one or two position
+weights. Denote its prospective value, including the deterministic
+factors $1+t_a$, by $w$. Primary causes of disappearance are activity
+at a required vertex and trials conflicting with a position in the
+product. Count a repeated cause only once. For energies omit conflicting
+trials at either endpoint as deletion causes, keeping the required
+activities. These omissions are used only for upper bounds. At two
+distinct positions of a single vertex, causes at the same neighbor are
+mutually exclusive by the matching property.
+
+Let $P_1$ count occurring primary causes with item weights $w$, and
+$P_2$ their unordered distinct pairs within each item with the same
+weights. Let $J_1$ count, with these weights, all trial conflicts
+incident to a required vertex, once for each required end, regardless
+of the item names. Then
+\begin{equation}\label{eq:sandwich}
+ \sum w-P_1\le H_1\le \sum w-P_1+P_2+J_1 .
+\end{equation}
+Use only the right side for energies. Indeed for $a$ occurring causes,
+$1-a\le{\bf1}_{a=0}\le1-a+\binom a2$. An active vertex remaining
+uncolored has an incident conflict to pay for its survival. For row
+statistics this argument is applied on root survival, without
+conditioning any probability estimate on that event.
+
+\paragraph{Expectations.}
+Put $\tau=4\theta\lambda x$ and $\rho=2\theta+2\tau$. Then
+$t_a\le4\theta d p_*\le\tau<1$. Primary probabilities sum to at most
+$\rho$ per item. Distinct causes are independent or mutually exclusive,
+so $\E P_2\le\rho^2\sum w/2$. Given an active trial its expected number
+of conflicting trials is at most $\tau$, so
+$\E J_1\le2\theta\tau\sum w$.
+
+The sum of primary probabilities is $j\theta+\sum t_a$ except for the
+endpoint omissions and shared causes in energy items. The endpoint
+cost per item in probability is at most $8\theta p_*$. A shared
+external cause needs a common neighbor of the two endpoints of an edge.
+For a row the weight of all such errors is at most
+\[
+ 2k^2x^{-20}\cdot k(2p_*)^2\cdot4\theta p_*
+ =32\theta x^{-17}.
+\]
+There are at most $2\neigh$ ordered choices of the other endpoint
+and the shared neighbor, and at most $k$ matched pairs on the edge.
+For a singleton column there is at most one pair per root, giving
+$32B\theta x^{-17}$. For $R$ sum over the $Nr_0$ initial positions,
+giving at most $32b_R\theta x^{-17}$. No multiplicity bound at
+nonadjacent vertices is used.
+
+By the inductive bounds $H_0\le10(1+\ln x)S$ and $\sum w\le2H_0$.
+Multiplying at most two factors $1+t_a$ against
+$1-j\theta-\sum t_a$ leaves error at most $10\rho^2$ from
+$(1-\theta)^j$, by expansion. Thus the relevant expectations in
+\eqref{eq:sandwich} differ from the target in the required directions,
+in units of $S$, by at most
+\begin{equation}\label{eq:means}
+ 1000(1+\ln x)(\rho^2+\theta\tau+\theta p_*)
+       +32\theta x^{-17}/u^2\le x^{-16}.
+\end{equation}
+Here $\rho\le(2+8\lambda)x^{-9}$, $u\ge x^{-4}/2$, and
+\eqref{eq:slack} applies. For \eqref{eq:incr} count the trials in the
+indicated set and the incident conflict witnesses rooted at those
+trials. The accepted count is between their difference and the first
+count. The trial mean is at most $8\theta b_Au$ by \eqref{eq:z} and
+\eqref{eq:inv}, or $2\theta Nu$ for all names. The witness mean is
+at most $\tau$ times the trial mean.
+
+\paragraph{Conditional estimates.}
+For each nonnegative random sum just introduced use Lemma~\ref{lem:moment}
+with $h$ from \eqref{eq:time}. Terms use at most two trials after
+expanding activities and conflicts. Put $\sigma=1/k$ for single-row
+mass, row logarithmic sum, row energy and two-singleton $P_{ce}$,
+and $\sigma=1$ for all other tests, including degrees. We claim
+\begin{equation}\label{eq:touch}
+ \mu\le xS,\qquad U\le x^4\sigma,\qquad S\ge x^{41}\sigma .
+\end{equation}
+The mean bound follows from the preceding estimates. For the scale
+bound use $B\ge x^{50}$, $u\ge x^{-4}/2$ and $k\ge x^{500}$.
+We detail the touching estimate to account for arbitrary overlaps of
+neighborhoods.
+
+A fixed trial as an activity touches its own vertex. As a conflicting
+trial it singles out at most one position at each of at most $d$
+neighbors. In a same-vertex product the other factor sums to at most
+$2(1+\eta)$, or is at most $2p_*$ for a specified name. Consequently,
+apart from a factor $100(1+\ln x)$, the total prospective weight
+touched by one realized primary cause source is bounded by
+$1+dp_*$ for ordinary column or count tests, $(1+d)p_*^2$ for a
+two-singleton product and $p_*$ for a row mass or logarithmic sum.
+In the last case the root activity is omitted. These estimates include
+both possible orders of the factors.
+
+For a block energy an endpoint activity touches at most $2d$ oriented
+edges with total weight at most $4(1+\eta)p_*$ on each. A specified
+external source singles out at most one position at an endpoint and
+then at most one partner per edge. At most $2d^2$ oriented edges occur,
+of weight at most $4p_*^2$ each for that pair. For a row energy there
+is just one edge for a neighbor activity and at most $2d$ edges for
+a specified loss source. The corresponding bound is a constant times
+$p_*+dp_*^2$.
+
+After at most $4h$ fixings, for a pair touched through one cause the
+other causes in its item have conditional sum of means at most
+$\rho+4h$. A fixed trial realizes at most one of the distinct causes
+at that variable. In a rejection witness with fixed required endpoint,
+the sum over partners is at most $\tau+4h$. If only the partner is
+fixed, each unfixed required vertex must try one specified name of
+probability at most $4\theta p_*$. Multiply the activity weight bound
+per vertex by $4d\theta p_*$ for each such fixed partner. This also
+covers the increment tests, whose activity weights are one. Both
+endpoints fixed are covered by the first count. Combining these
+bounds, using $d\le k\lambda$, gives the uniform majorant
+\[
+ 10^5(4h+1)^3(1+\ln x)(1+\lambda)^3x^3\sigma\le x^4\sigma .
+\]
+This proves \eqref{eq:touch}.
+
+\paragraph{Simultaneous choice.}
+For tolerance $x^{-16}S$ use the witness
+$((P-\mu)/(x^{-16}S))^h$. By \eqref{eq:moment} and \eqref{eq:touch}
+the $h$th root of its expectation is at most
+\[
+ (4h)^3x^{16+(1+4-41)/2}\le x^{-1}.
+\]
+Thus the mean is at most $x^{-h}\le k^{-400}$. At most three deviations
+in \eqref{eq:sandwich}, together with \eqref{eq:means}, give
+\eqref{eq:step}. The same tolerances give \eqref{eq:incr}.
+
+Every test is centered at a vertex or block and uses trials within
+distance two of that vertex or a block member. Since $N\le k^2$ and
+$d\le k^{1.01}$, fewer than $k^6$ variables occur in a scope. A given
+variable is within two steps of fewer than $k^3$ centers or their
+blocks, since each vertex belongs to one block. Per center there are
+at most $100(Nk+2)^2<k^7$ tests. The intersection bound $k^{20}$
+follows. Apply Lemma~\ref{lem:table} with $b=k$ once on the current
+state. The exact evaluations are detailed in Section~\ref{sec:bits}.
+\end{proof}
+
+\subsection{Accumulation and truncation}
+To close the induction, divide each statistic with $j$ required
+survivors by $u_i^j$ at its own time. A step error in
+\eqref{eq:step} then costs at most $2x^{-15}$ in units of $S/u_i^j$,
+and their sum over any prefix is at most $2x^{-4}$. Truncation can
+only decrease energies. Their initial bounds and the count and degree
+tests therefore give the energy, degree and $f$ bounds in
+\eqref{eq:energy} and \eqref{eq:inv}.
+
+Increasing the coefficient from $\ell_a$ to $\ell'_a$ costs at most
+$4\theta E_v$ or $4\theta E_A$ by \eqref{eq:z}. In the normalized
+logarithmic sums these costs are at most $8\theta\lambda u_i$ and
+$8\theta\lambda b_Au_i$, respectively. Truncation removes at least
+$\ln x$ times the discarded mass. Summing the changes in these
+nonnegative quantities, starting at zero, yields for any prefix
+\begin{equation}\label{eq:throw}
+ g_v\le\frac{8\lambda+2x^{-4}}{\ln x}<1/900,\qquad
+ \sum_i\frac{\sum_{a\in A}e_a(i)}{u_{i+1}}\le b_A/900 .
+\end{equation}
+The first bound is along any surviving vertex. The second sums losses
+within a block on the indicated steps. Since $1/900+2x^{-4}<\eta$,
+the mass estimates follow. Along a surviving row even the mass just
+before truncation is at most $1+2x^{-4}$. Retained positive weights
+never decrease and are at most $p_*$.
+
+For products there is a further issue. A name may lose partners
+precisely at vertices where its own weight is high. For a singleton
+$c$ use the test of $\sum_v g_vp_{vc}$ with old coefficients.
+Replacing $g_v$ by $g'_v$ after truncation adds
+$\sum_v p'_{vc}\sum_{a\text{ at }v}e_a$, where $p'$ is the retained
+weight. Truncation losses in the old sum cost at most $B/900^2$
+after normalization over the prefix by \eqref{eq:throw}. The terminal
+sum divided by $u$ is at most $(1+\eta)B/900$. Telescoping gives
+\begin{equation}\label{eq:partner}
+ \sum_i\frac{\sum_v p'_{vc}\sum_{a\text{ at }v}e_a(i)}{u_{i+1}}
+ \le\bigl((1+\eta)/900+1/900^2+2x^{-4}\bigr)B .
+\end{equation}
+For $P_{Rc}$ charge the loss of $c$ against the pre-truncation row
+mass and the partner loss against \eqref{eq:partner}. Indeed the
+product difference is the loss of the first factor times the old
+second factor plus the retained first factor times the second loss.
+The same two charges bound the total truncation loss over all singleton
+partners of $c$. For $P_{RR}$ charge twice the row bound times the
+loss in $R$. All upper bounds follow from nonnegative losses and
+\eqref{eq:step}. For any at most $4k$ singleton partners the summed
+step errors are at most $8x^{-4}B$. Since
+\[
+ (1+2x^{-4})/900+(1+\eta)/900+1/900^2+10x^{-4}<3\eta ,
+\]
+we get \eqref{eq:loss} and the absolute product estimates involving $R$.
+All these prefix estimates use the inductive hypotheses only at the
+starts of the steps. This proves the simultaneous induction.
+
+\subsection{Permanent counts}
+At time $T_*$ retain the notation $u,f$ and put $B'=f/k$ in each
+block. Let $A_I$ count its permanent assignments to names in $I$.
+For $0<t=|I|<k$ we claim
+\begin{equation}\label{eq:permanent}
+ A_I\le t(N-f)/k+7x^{-5}B g(I),\qquad B'\ge Bx^{-4}/3 .
+\end{equation}
+For $t\le k/2$ sum \eqref{eq:incr} over the singletons of $I$ and
+use \eqref{eq:z}. Replacing the expected total increment by the actual
+one costs another $tx^{-15}Bu_i$ per step. For $t>k/2$ count $J=I^c$
+from below by \eqref{eq:sign}. Its trial mean is at least
+$\theta(k-t)f_i/k$ at step $i$ by the column caps, where $f_i$ is
+the then current block count. The error is at most $6Mx^{-15}Bu_i$
+by the bounds on $r_*$ and the signed terms. Replacing the expected
+total by the actual one costs at most $Mx^{-15}Bu_i$ more since
+$k-t\le M$. Sum using $\sum_i u_i\le x^{10}$ and subtract the
+complement from the total. The lower bound on $B'$ follows from
+\eqref{eq:inv} and $u\ge x^{-4}/2$.
+
+\section{Safe proposals and integral quotas}\label{sec:finish}
+
+At the end of the process the maximum uncolored degree is
+$d_*\le2\lambda ku$. Give each remaining vertex $l=10^6$ independent
+proposals from $\pi_v$, with replacement, independently across vertices.
+A proposal is unsafe if any neighbor proposes a conflicting name in
+any position. Call a vertex affected if it has an unsafe proposal.
+Any selection of safe proposals is compatible. We must retain enough
+choices for a matching even after all unsafe proposals are removed.
+
+\begin{lemma}\label{lem:safe}
+Put $\epsilon=x^{-1}$. In deterministic polynomial time one can
+simultaneously achieve the following properties.
+\begin{enumerate}
+\item Every remaining vertex has a safe proposal.
+\item For each singleton or $R$, the number of affected vertices in
+a block with a proposal in that set is at most $\epsilon B'$ or
+$\epsilon B'r_*$, respectively.
+\item For every $I\subseteq\Omega$ with $0<t=|I|<k$, the number of
+vertices in the block whose first two proposals lie in $I$ differs
+from its mean by at most $40\epsilon B'g(I)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+We have $\pi_{vc}\le2p_*$ and
+\[
+ 2p_*l d_*\le4l\lambda x^{-3}\le x^{-2}.
+\]
+For the first property count choices of a witnessing neighbor and
+proposal position for each of the $l$ root positions. Given all
+neighboring proposals, the expected count is at most
+$(2p_*l d_*)^l\le k^{-400}$ by independence of the root positions,
+even when witnesses repeat. Failure gives a count of at least one.
+
+For the second property count tuples specifying a designated proposal
+in the given set, an unsafe position at the same root (possibly the
+designated one), and a witnessing neighbor and position. Given the
+root list, each designated occurrence has expected witness count at
+most $2p_*l^2d_*$. By \eqref{eq:inv} the expected total designated
+occurrences are at most $3lB'$ or $3lB'r_*$. Thus for either scale
+$S=B'$ or $B'r_*$ the tuple count has mean at most $\epsilon S/2$.
+
+Use the entire ordered list at one vertex as one variable in
+Lemma~\ref{lem:moment}. Under at most $4h$ fixings a fixed root
+contributes at most $l^3(4h+2p_*d_*)$ in conditional mean. A fixed
+neighbor affects at most $d_*$ unfixed roots, with conflict probability
+at most $2p_*$ per pair of positions. Thus
+$U\le20l^3(4h+1)^2(1+2p_*d_*)\le x$. Both scales are at least $x^{45}$
+by \eqref{eq:permanent}. At tolerance $\epsilon S/2$ the normalized
+moment has $h$th root at most
+$2(4h)^3x\sqrt{3Sx}/S\le x^{-1}$.
+The same bound applies to sums of single-vertex indicators of mean
+at most $3S$.
+
+For the third property let $D_{ab}$ count ordered first and second
+names $(a,b)$ in a block. Write $Z=D-\E D$ and
+$Z(A,C)=\sum_{a\in A,b\in C}Z_{ab}$. Impose the following tests.
+\begin{equation}\label{eq:margin}
+ \begin{aligned}
+ |Z(A,C)|&\le\epsilon B'
+ &&\text{for a singleton and one of }R,\Omega\text{ in either order},\\
+ |Z(A,C)|&\le\epsilon B'r_*
+ &&\text{for }A,C\in\{R,\Omega\},\quad R\in\{A,C\}.
+ \end{aligned}
+\end{equation}
+The corresponding means before centering are at most three times
+the respective scales by \eqref{eq:inv}, so the preceding estimate
+applies. A single further test will control the many subsets of names.
+
+Let $Y$ be the symmetric dilation of $Z$, with diagonal blocks zero
+and off-diagonal blocks $Z,Z^{\mathsf T}$. Each ordered pair contributes
+before centering a symmetric matrix with one entry equal to one in
+each off-diagonal block, in transposed positions. The spectral theorem
+gives $\tr Y^{2h}\ge\|Z\|^{2h}$ for the Euclidean operator norm. We
+claim
+\begin{equation}\label{eq:trace}
+ \E\tr Y^{2h}\le 2|\Omega|(4h)^{2h}(3B')^h .
+\end{equation}
+Expand by vertex indices. An index occurring once gives zero on
+conditioning on the others. At most $(2h)^{2h}$ equality patterns remain,
+each with at most $h$ distinct indices. Expand each centered factor
+into its sampled matrix and its mean, taking absolute values after
+this expansion. For each pattern sum walks from any of $2|\Omega|$
+coordinates, dropping the final return constraint for an upper bound.
+At the first occurrence of a new index sum over its possible vertices
+and expose the corresponding pair, even when this factor is its mean.
+At either kind of coordinate the expected outgoing row sum over these
+vertices is at most $3B'$ by \eqref{eq:inv}. At subsequent occurrences
+the matrix or its mean has row sum at most one. The bounds are uniform
+in past choices, so successive summation, including the $2^{2h}$
+expansion choices, proves \eqref{eq:trace}.
+
+Require the normalized witness $(\epsilon B')^{-2h}\tr Y^{2h}$ to be less
+than one. Its expectation is at most $2k^3(48h^2x^2/B')^h$, which is at
+most $k^{-400}$ since $|\Omega|\le k^3$, $B'\ge x^{45}$, and
+\eqref{eq:slack} holds. Lemma~\ref{lem:table} applies to all the tests
+together, with the same scope bounds as in Lemma~\ref{lem:step}. In
+particular $\|Z\|\le\epsilon B'$.
+
+If $t\le k/2$ this gives $|Z(I,I)|\le\epsilon B't$. Otherwise use
+$J=I^c$ and \eqref{eq:sign}. The signed singleton vector has squared
+norm at most $4M$. The $R,R$ term, the cross terms and the signed
+quadratic term give
+$|Z(J,J)|\le(2+8+4)\epsilon B'M$ by \eqref{eq:margin} and the norm
+bound. The two marginal errors are at most $6\epsilon B'M$ each.
+Since $Z(\Omega,\Omega)=0$, expansion of $Z(I,I)$ gives the third
+property.
+\end{proof}
+
+Let $U_I$ count uncolored vertices of the block all of whose safe
+proposals lie in $I$. Beyond the first-two count in $I$, any vertex
+so counted must be affected. For $t\le k/2$ it has some safe proposal
+in $I$, costing at most $\epsilon B't$ such exceptions in total.
+For $t>k/2$ it instead has a proposal in $J$. These exceptions are
+counted by $R$ or one of the at most $2M$ names of $J\setminus R$,
+costing at most $4\epsilon B'M$. Lemmas~\ref{lem:slack} and
+\ref{lem:safe} give
+\[
+ U_I\le\bigl[t-(1/8-44\epsilon)g(I)\bigr]B'
+       \le(t-g(I)/10)B'.
+\]
+Since $7x^{-5}B/B'\le21/x$, \eqref{eq:permanent} implies
+\begin{equation}\label{eq:force}
+ A_I+U_I\le tN/k-g(I)B'/20\qquad(0<t<k).
+\end{equation}
+
+Give every permanent vertex its one fixed name and every remaining
+vertex its safe proposals. For a global set of $t$ names intersect
+with each block universe and sum \eqref{eq:force}, using zero for
+the empty intersection and the trivial bound $N$ for intersections
+of size at least $k$. At most $tn/k$ vertices are forced into the set,
+so capacities $Q$ suffice for differing lists. For identical lists,
+every nonempty proper subset has the same $t$ in every block.
+Its prescribed total can fall short of $tn/k$ by at most
+$\min(t,k-t)$, by rounding on the subset or on its complement.
+This is at most $g(I)$ and hence is covered by \eqref{eq:force} even
+in one block. The full set has capacity $n$. The slot matching
+criterion of Section~\ref{sec:elementary} now gives all required
+assignments. They are compatible by the marking rule and the support
+condition on permanent neighbors.
+
+\subsection{Uniform implementation}\label{sec:bits}
+Every centered power used as a witness expands into products of a
+fixed number of elementary indicators and constants. The trace and the
+witness counting a conflict for every proposal expand into
+$n^{O(h+l)}$ terms. Compute conditional expectations by summing value
+prescriptions on their variables, rejecting incompatible prescriptions
+and multiplying the probabilities on distinct unexposed variables.
+An ordered list of length $l$ can also be enumerated as one variable
+with $k^l$ outcomes. The trace test is a rational comparison. Tree
+products are computed from individual conditional means, so the
+expansion cost per node does not occur in the exponent of the tree size.
+
+The cutoff $x$, $\theta$ and $u_i$ use integer or rational arithmetic.
+The coefficients $\ell_a$ use sums of $t_a$ only, and $\lambda$ is
+needed only in the analysis. Each $1+t_a$ has denominator dividing
+$x^{10}k^3$ by the flow grid. Thus the weights, sums, discard records
+and final proposal probabilities have polynomial bit length through
+$T_*\le x^{11}$ steps. Recomputing conditional means from their factors
+uses sums and products of polynomially many polynomial-bit rationals.
+Even the product of their denominators has polynomial bit length.
+The input includes the lists and edge matchings, and a dense quota
+array can be scanned in linear time in its length. The fixed moment
+and proposal counts give very large absolute polynomial exponents.
+This proves Theorem~\ref{thm:dp} and discharges its use in
+Theorems~\ref{thm:main} and~\ref{thm:sharp}.
+
+\section{Choosing the palette size}\label{sec:min}
+
+The complete cut obstruction depends on the prescribed palette. A
+different issue arises when minimizing over palettes. Marashdeh
+\cite{Mar} proves
+$\ch(G)=O(\chi(G)^{3/2}\sqrt{\Delta/\ln\Delta})$ for
+$n\ge3\chi(G)\Delta$ and $\chi(G)\le(\Delta/\ln\Delta)^{1/3}$.
+This gives a smaller order of growth at fixed chromatic number.
+For fixed $\ell$ and $\zeta>2\ell$, \cite[Theorem~1.7]{Mar} also
+gives an $O_{\ell,\zeta}(\sqrt\Delta)$ eventual threshold for
+$\ell$-colorable graphs with $n\ge\zeta\Delta$. For bipartite graphs
+the minimum is $O_\zeta(\sqrt\Delta)$ already for $\zeta>1$
+\cite[Theorem~1.8]{Mar}. These results use a bound on $\chi(G)$.
+Triangle-free graphs can have chromatic number of order
+$\Delta/\ln\Delta$, beyond that range.
+
+\begin{theorem}\label{thm:min}
+For triangle-free graphs of maximum degree at most $\Delta\ge2$,
+\[
+ n\ge\Delta+6(\floor{\ln\Delta}+1)^2
+ \quad\Longrightarrow\quad
+ \ch(G)\le3\cdot10^7\Delta/\ln\Delta .
+\]
+For each fixed $C>0$ there are connected triangle-free graphs of
+arbitrarily large maximum degree $\Delta$ with
+\[
+ n-\Delta=\Theta\bigl((\ln\Delta/\ln\ln\Delta)^2\bigr),
+ \qquad \ch(G)>C\Delta/\ln\Delta .
+\]
+\end{theorem}
+
+\subsection{Selecting two class sizes}
+Write $s=\floor{\ln\Delta}$. For $\ln\Delta\le5\cdot10^6$ use
+$4\Delta$ colors by exchange. For larger $\Delta$ with $n\ge3\Delta$
+use the least integer strictly above the right side of \eqref{eq:range}.
+It is within the stated bound, and \eqref{eq:basic} holds since $k>9$
+and $Q\le n/k+1$.
+
+Suppose $n<3\Delta$ and $d>0$, the edgeless case being immediate.
+Take a maximum neighborhood $X$ of size $d$. Let $R$ consist of
+vertices outside $X$ missing fewer than $d/3$ members of $X$.
+It is independent by common neighbors. Denote the rest by $P$.
+If $s\le |R|<(2s+1)^2$ put
+\[
+ j=\floor{|R|/s},\qquad q_0=\floor{|R|/j}.
+\]
+Otherwise put $q_0=s$. Then $s\le q_0\le2s$. Choose
+$k=\floor{n/(q_0+1/2)}$. We have $k>12(2s+1)$ and
+$k\le3\Delta/s\le3\cdot10^7\Delta/\ln\Delta$.
+Since $k/2\le n-kq_0<k/2+q_0+1/2$, the quotas have sizes $q_0,q_0+1$
+with at least $k/3$ of each. If $d\le k/4$ exchange suffices. Otherwise
+$d>k/4>10^4(s+1)^5$ by $\Delta\ge e^s$ and $s\ge5\cdot10^6$.
+
+For $s\le|R|<(2s+1)^2$ the required $j<k/3$ quotas cover $R$ exactly
+by division by $j$. For $|R|\ge(2s+1)^2$ we have $q_0=s$ and every
+integer from $(s+1)^2$ through $n-(s+1)^2$ belongs to \eqref{eq:sums}.
+Indeed for $s\le i<k-s$ the endpoint difference computed in
+Section~\ref{sec:second} is at most zero, since both multiplicities
+are at least $k/3$. The interval for $s$ starts at $s^2$, and that
+for $k-s$ ends at $n-s^2$. The complement of $R$ contains $X$, so
+again we cover $R$ exactly.
+
+If $|R|<s$, give every member a separate quota of size $s$. Those
+missing at least $2s^2$ members of $X$ take fillers there. Each other
+member has fewer than $2s^2$ neighbors outside $X$ by the degree bound.
+Take an independent $(s-1)$-set from its unused nonneighbors in $P$.
+Indeed $|P|\ge6(s+1)^2-s$, fewer than $s^2$ fillers have been used
+and $s^2$ available vertices suffice. In every case pack the remaining
+$P$ greedily until fewer than $(2s+1)^2$ vertices remain. Give each
+a separate quota with fillers from $X$ and finish purely in $X$.
+Each misses at least $d/3$ points there, whereas fewer than
+$s^2+(2s+1)^3$ are needed for all special classes. This proves the
+upper bound.
+
+\subsection{A connected obstruction near the degree}
+For an integer $a\ge2^{100}$ put
+\[
+ m=\floor{\frac{a^2}{10^6(\ln a)^2}},\qquad \pi=16\ln a/a .
+\]
+We construct a triangle-free graph of order $m$ with independence
+number below $a$. Select edges independently with probability $\pi$.
+Give a specified triangle event weight $x=2\pi^3$ and a specified
+independent $a$-set event weight $y=a^{-3a}$. Events are neighbors
+when they share a variable. Both weights are below $1/2$, and the
+total weight of independent-set events is at most $m^ay\le a^{-a}$.
+A triangle meets at most $3m$ triangle events and an independent-set
+event at most $a^2m$ triangle events. The neighboring weight sums are
+therefore at most
+\[
+ 6m\pi^3+a^{-a}<1/4,\qquad
+ 2a^2m\pi^3+a^{-a}<a\ln a/2
+\]
+respectively, using $m\pi^3\le(4096/10^6)\ln a/a$. The products of
+one minus each neighboring weight are at least $1/2$ and $a^{-a}$,
+respectively, by the sum bound and $\ln(1-u)\ge-2u$ on $[0,1/2]$.
+The event probabilities are $\pi^3$ and at most
+$\exp(-\pi a(a-1)/2)\le a^{-7a}$. Each is at most its own weight
+times the corresponding product.
+
+For completeness this implies positive probability of avoiding all
+events. Induct on the size of a conditioning family of other avoided
+events to bound each conditional event probability by its weight.
+Positivity for the conditioning family follows by appending its last
+event to a shorter family. First condition on avoiding the nonneighbors,
+which jointly use disjoint variables from the event in question.
+Its probability is unchanged. Divide this upper bound by the
+conditional probability of avoiding the neighbors as well, which is
+at least the product of their one-minus-weight factors by the chain
+rule and induction. If no neighbors occur, independence alone suffices.
+This proves the assertion.
+
+Take $a=\floor{\ln\Delta/(4C)}$ for $\Delta$ large enough that
+$a\ge2^{100}$ and $\Delta\ge2a^2$. Join one vertex in each component
+of the constructed graph to a distinct leaf of a star with $\Delta$
+leaves. The resulting graph is connected and triangle-free, of maximum
+degree $\Delta$. The center can share a class with at most $a-1$
+vertices, so every class has size at most $a+1$. Hence
+$\ch(G)\ge n/(a+1)>C\Delta/\ln\Delta$. Since $n-\Delta=m+1$ and
+$\ln a\sim\ln\ln\Delta$, the stated order follows. The optimal order
+of the excess $n-\Delta$ for the minimum-palette bound remains open.
+
+\section{A reservoir for small quotas}\label{sec:reservoir}
+
+The next construction allows edges inside neighborhoods. We first
+reserve classes with replaceable vertices. At the end, a leftover
+vertex replaces a suitable root, and the displaced roots themselves
+form independent classes.
+
+\begin{lemma}\label{lem:reservoir}
+Use $p$ for the number of colors and $m$ for the order in this section.
+Suppose $p<m<p^{1+\gamma}$, $\Delta(G)\le d\le m/3$ and
+$d/p\le\beta\ln p$. Fix positive constants satisfying
+\[
+ a+b<1,\qquad \gamma<c<a-6\beta,\qquad
+ \gamma<\delta<1,\qquad b+c>\delta .
+\]
+Suppose every set of at least $m/20$ vertices contains an independent
+$\floor{p^a}$-set, and every set of at least $p^\delta$ vertices
+contains an independent $\ceil{m/p}$-set. For sufficiently large $p$
+every prescribed equitable coloring is realizable. For fixed rational
+parameters and polynomial-time extractions the construction is
+deterministic polynomial time.
+\end{lemma}
+\begin{proof}
+Choose $\floor{p^b}$ disjoint independent sets of $L_0=\floor{p^a}$
+roots. Reserve one quota per root. For each root $z$ in succession,
+fill its quota of size $j+1$ from unused nonneighbors, avoiding all
+roots. Partition as much of this pool as possible into independent
+$L_0$-sets by extraction until fewer than $m/20$ remain. Their total
+size $P_0$ satisfies $P_0(1-j/L_0)\ge m/2$ for large $p$. Indeed the
+roots and their reserved classes together cost at most $2mp^{a+b-1}$,
+the neighbors cost at most $m/3$ and $j/L_0\le2p^{\gamma-a}$.
+
+Choose one extracted set uniformly and a uniform $j$-subset of it.
+For any vertex $v$ the probability, conditional on the past, of
+avoiding its neighbors is at least
+\begin{equation}\label{eq:avoid}
+ \left(1-\frac{d}{P_0(1-j/L_0)}\right)^j
+ \ge(1-2d/m)^j\ge e^{-6dj/m}\ge p^{-6\beta}.
+\end{equation}
+Indeed, for $j>0$ and $i$ neighbors in the selected set, the sampling
+product is at least $\max(0,1-i/(L_0-j+1))^j$. Average this convex
+function using mean at most $L_0d/P_0$. The remaining bounds follow
+from $\ln(1-y)\ge-3y$ for $0\le y\le2/3$ and $j\le m/p$.
+For $j=0$ avoidance is certain.
+
+For every vertex and every root set require at least $\floor{p^c}$
+successes, where success means the fillers of a reserved class avoid
+that vertex's neighbors. A success multiplies $2^{-\#\text{successes}}$
+by $1/2$, so its expected multiplier is at most $1-p^{-6\beta}/2$.
+The probability of too few successes for any fixed requirement is
+at most
+\[
+ 2^{p^c}\exp(-\floor{p^a}p^{-6\beta}/2)<1/(2mp^b) .
+\]
+For a deterministic choice replace $p^{-6\beta}$ by a dyadic lower
+bound $\xi$ within a factor two. Sum over requirements the potentials
+\[
+ 2^{\floor{p^c}-\#\text{successes so far}}(1-\xi/2)^{\#\text{trials left}} .
+\]
+The initial sum is less than one for large $p$ since $c<a-6\beta$.
+Each choice can keep it from increasing, by \eqref{eq:avoid}. Within
+one trial first expose the extracted set, then its subset successively.
+Conditional avoidance probabilities are ratios of binomial coefficients
+on the remaining set, zero if a neighbor has already been selected.
+At termination a failed requirement would contribute at least one.
+
+Set aside a shortest prefix of unused quotas of total at least
+$\ceil{p^\delta}$ and less than $\ceil{p^\delta}+\ceil{m/p}$.
+The remaining unreserved supply is sufficient since $\delta<1$ and
+the reserved volume is $o(m)$. Pack all other quotas greedily by the
+second extraction property. Assign the set-aside quotas whole to the
+root sets, allowing at most $\floor{p^c}$ places per set. Greedy
+assignment wastes less than a maximum quota at each set, so
+$c>\gamma$ and $b+c>\delta$ give enough room. Distribute the leftover
+vertices arbitrarily into these places. In each root set each such
+vertex can replace a distinct root of a successful reserved class,
+by greedy choice. Put the displaced roots into that set's final
+quotas. They are independent.
+\end{proof}
+
+\begin{corollary}\label{cor:reservoir}
+For $p<m$, $m\ge3d$ and maximum degree at most $d$, each of the
+following regimes admits a deterministic polynomial-time prescribed
+equitable $p$-coloring.
+\begin{enumerate}
+\item $p\ge K$, $m<p^{11/10}$, $d/p\le(\ln p)/10^6$, and
+$\neigh\le2p^{8/5}$ for every $v$.
+\item For fixed $t\ge3$, the graph is $K_t$-free,
+$p\ge2^{10^6t^2}$, $m<p^{1+1/(20t)}$, and
+$d/p\le(\ln p)/(200t)$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+For the first case take
+\[
+ (\gamma,a,b,c,\delta,\beta)=(0.10,0.14,0.85,0.12,0.92,10^{-6}).
+\]
+In a graph on $l$ vertices with $e$ edges minimum-degree greedy
+selection yields at least $l^2/(2e+l)$ independent vertices.
+Indeed the potential $\sum_v1/(1+\deg v)$ is at least this by
+Cauchy--Schwarz, and deleting a minimum-degree vertex with its neighbors
+decreases it by at most one. In either pool, if an induced degree
+reaches $p^{4/5}$, apply the bound in its neighborhood to get at least
+$p^{4/5}/5$ independent vertices. Otherwise obtain at least the pool
+size divided by $1+p^{4/5}$. These give $p^{0.14}$ from $m/20$ and
+at least $\ceil{m/p}$ from $p^{0.92}$. The numerical margins hold at
+$K$ already. For example $2p^{-0.01},2p^{-0.04}<1/100$,
+$p^{a-6\beta}/8>p^c+4\ln p$, and
+$\floor{p^b}(\floor{p^c}-2p^\gamma)>p^\delta+1+2p^\gamma$.
+
+For the second case take $\gamma=1/(20t)$, $a=4\gamma$, $b=1/2$,
+$c=2\gamma$, $\delta=1/4$, $\beta=\gamma/10$.
+Any set of size $\binom{t+u-2}{t-1}$ contains a $t$-clique or an
+independent $u$-set. Induct on $t+u$ using the neighbors and nonneighbors
+of a pivot, Pascal's identity and the cases $t=1$ or $u=1$. Following
+a qualifying subproblem and retaining the pivot for the corresponding
+outcome is constructive. The bound is at most $(t+u)^{t-1}$.
+For $u=\floor{p^a}$ or $u=\ceil{m/p}$ this is at most
+$2^{t-1}p^{1/5}$ or $3^{t-1}p^{1/20}$, respectively, since
+$p^\gamma\ge2^{50000t}$. These are below $m/20$ and $p^{1/4}$.
+The same inequality gives $2p^{a+b-1},2p^{\gamma-a}<1/100$,
+$p^{a-6\beta}/8>p^c+4\ln p$, and the final packing inequality above.
+Thus all estimates apply at the displayed cutoff.
+\end{proof}
+The clique-free statement has the indicated upper restriction on $m$.
+It yields no all-order bound for general $K_t$-free graphs.
+
+\section{Sparse neighborhoods at all larger orders}\label{sec:sparse}
+
+Alon, Krivelevich and Sudakov \cite{AKS} proved the ordinary coloring
+bound $O(\Delta/\ln f)$ under the neighborhood edge assumption below.
+For equitable coloring we give two order ranges with different constants.
+
+\begin{theorem}\label{thm:sparse}
+Let $1<f\le\Delta^2$ and suppose $\neigh\le\Delta^2/f$ at every vertex.
+Each of the following suffices for a prescribed equitable $k$-coloring.
+\begin{enumerate}
+\item If $n\ge4\Delta$ and $k>10^9\Delta/\ln f$, a coloring exists.
+\item If $f\ge2$, $k>10^{32}\Delta/\ln f$ and
+$n\ge(2+f^{-1/1000})\Delta$, a deterministic polynomial-time
+algorithm finds a coloring. The same algorithmic conclusion holds
+under this palette bound if $n\ge2k\min(k,f)^{1/100}$ in place of
+the order condition.
+\end{enumerate}
+\end{theorem}
+
+In either case take distinct labels for $n\le k$ and use exchange for
+$k\ge4\Delta$. Otherwise $k>\sqrt\Delta\ge f^{1/4}$ by
+$\ln f\le2\ln\Delta\le2\sqrt\Delta$. In recursive divisions a node
+of order $m$ with $p$ colors receives a subfamily of the original
+quotas. Split the palette into two sizes differing by at most one.
+For a child of size $p'$ write $\alpha=p'/p$. Divide the number of
+large quotas proportionally, rounding to a nearest integer for one
+child and using the complement for the other. This is feasible since
+the proportional number lies between the integral capacity bounds
+in \eqref{eq:sums}. Each child's order differs from $\alpha m$ by
+at most one. Palettes of siblings are disjoint, so edges between
+children cause no further constraints.
+
+\subsection{Existence with the smaller constant}
+Here $\ln f>2.5\cdot10^8$. Put $F=f^{1/4}>K$ and split as long as
+$p>3F$. Write $d_p,e_p$ for the maximum degree and the maximum
+number of edges in an open neighborhood in the current induced graph.
+Under $d_p\le p^{1.01}$ we can make both children satisfy
+\begin{equation}\label{eq:split}
+ d_{p'}\le\alpha d_p+2p^{0.56},\qquad
+ e_{p'}\le\alpha^2 e_p+3p^{1.56}.
+\end{equation}
+
+To prove this, partition the vertices arbitrarily into blocks of size
+$p$ and a last block of size $r'=m\bmod p$ if positive. Independently
+choose uniform subsets of size $p'$ in full blocks and of the prescribed
+remainder size in the last. Give the complement to the other child.
+For either child the marginal is $\alpha$ except for error at most
+$1/r'$ in the last block. Joint selection of two distinct vertices
+has probability at most the product of the marginals by sampling
+without replacement. For each vertex count selected neighbors and
+selected edges inside its neighborhood regardless of the vertex's
+own destination. Their means are at most $\alpha d_p+1$ and
+$\alpha^2 e_p+2d_p$, respectively, by charging discrepancies to
+endpoints in the last block.
+
+Expose just the at most $d_p$ memberships in a given neighborhood.
+The two possible completions at a step can be coupled by exchanging
+the exposed vertex and one unexposed vertex of the same block, by
+uniformity. Thus conditional expectation increments have absolute
+bounds $2$ and $2d_p$ respectively. A mean-zero increment bounded by
+$c$ in absolute value has conditional exponential moment at argument
+$s$ at most $\cosh(sc)\le e^{s^2c^2/2}$ by convexity and the power
+series. Multiplication and minimization in $s$ bound an upper deviation
+$a$ in $j$ steps by $\exp(-a^2/(2jc^2))$. For deviations $p^{0.56}$
+and $p^{1.56}$ the failure probabilities are at most
+$\exp(-p^{0.09}/8)<p^{-400}$. Constant counts require no test.
+A test uses at most $d_p$ blocks and meets at most $4pd_p^2+4<p^{20}$
+tests. The existence assertion of Lemma~\ref{lem:table}, with failure
+indicators, proves \eqref{eq:split}.
+
+Along a branch $0.49\le\alpha\le0.51$. Summing the degree ratio
+errors $(2/0.49)p^{-0.44}$ and order ratio errors $1/p'$ gives
+respectively at most $20F^{-0.44}$ and $5/F$, since each ancestor
+is at least $1/0.51$ times its child and $0.51^{0.44}<0.8$.
+Consequently
+\[
+ \frac{d_p}p\le\frac{\Delta}k+20F^{-0.44}\le\frac{\ln p}{10^7},
+ \qquad \frac mp\ge4\frac{\Delta}k-5/F\ge3\frac{d_p}p .
+\]
+Here $\ln f\le4\ln p$ and $\Delta/k>1/4$. This verifies the assumed
+degree bound inductively, starting at the root. For the edge counts,
+induction in \eqref{eq:split} gives
+\[
+ e_p\le p^2(\Delta/k)^2/f+p^{1.6}
+\]
+since $3p^{-0.04}\le\alpha^{1.6}-\alpha^2$. Each leaf satisfies
+$F\le p\le3F$ and hence $e_p\le2p^{1.6}$, using
+$(3F)^{0.4}(\ln f)^2\le f$. Use distinct labels if $m=p$.
+For $p<m<p^{11/10}$ apply Corollary~\ref{cor:reservoir}. Otherwise
+apply Theorem~\ref{thm:dp}, since for
+$x_p=2^{\floor{(\log_2 p)/500}}$ we have
+\[
+ 2p^{1.6}\le p^2x_p^{-20},\qquad
+ (\ln p)/10^7\le(\ln x_p)/8192 .
+\]
+The leaf colorings realize the original quotas. This proves part 1.
+
+\subsection{A deterministic construction for small quotas}
+For part 2 we have $\ln f>10^{32}/4$. Write $Z=f^{1/1000}$, so
+$Z>2^{10^{20}}$. In this subsection assume
+\[
+ n<2k\min(k,f)^{1/100},\qquad n\ge(2+Z^{-1})\Delta .
+\]
+Then $n>k>Z^{250}$ and $Q\le2Z^{10}+1\le Z^{11}$.
+
+Extract independent parts of size $T=\ceil{Z^{60}}$ while the
+remainder has size $R\ge nZ^{-80}$. If its maximum degree is below
+$R/(2T)$, greedy deletion costs at most $R/T$ per point, since
+$R\ge2T$. Otherwise take a neighborhood in the remainder of size
+$a\ge R/(2T)\ge nZ^{-141}$. It contains at most $n^2Z^{-1000}$
+edges. While at least $a/2$ points remain in it, a minimum-degree
+vertex has degree at most $4n^2 Z^{-1000}/a$. Greedy selection produces
+$T$ points, since
+\[
+ \frac{T}{a}+\frac{4Tn^2Z^{-1000}}{a^2}
+ \le2Z^{60+141-250}+8Z^{60+282-1000}<1/2 .
+\]
+
+On the $m$ extracted parts form an auxiliary graph joining two parts
+when at least $\delta T^2$ cross pairs are nonedges, $\delta=Z^{-5}$.
+A nonneighbor part costs at least $(1-\delta)T^2$ incident edges of
+the original graph, and the total incident to one part is at most
+$T\Delta$. The auxiliary minimum degree is at least
+\[
+ m-1-\frac{\Delta}{(1-\delta)T}\ge m/2 .
+\]
+Indeed $m\ge n(1-Z^{-80})/T\ge Z^{189}/4$ and
+$(2+Z^{-1})(1-Z^{-5})(1-Z^{-80})\ge2+1/(2Z)$, so the excluded
+fraction apart from the part itself is at most $1/2-1/(12Z)$.
+
+This auxiliary graph is connected since every component contains more
+than half the vertices. Extend a path at either end until stopped.
+For a stopped path $v_1,\ldots,v_b$, the sets of indices $i\in[1,b-1]$
+such that $v_1v_{i+1}$ and $v_iv_b$ are edges, respectively, have
+sizes summing to at least $m$. At an intersection the path closes
+into the cycle $v_1,\ldots,v_i,v_b,\ldots,v_{i+1},v_1$. If vertices
+remain, break the cycle at an edge incident to a vertex with a neighbor
+outside, and extend to that neighbor. Iteration gives a spanning path.
+
+First give each leftover vertex its own quota padded with nonneighbors
+from one part. Bar a part once it has lost at least $TZ^{-10}$ points.
+Barred parts contain at most $nZ^{-80}QZ^{10}\le nZ^{-59}$ original
+points. Removed points and leftovers cost at most $2nZ^{-69}$ more.
+Every leftover vertex has at least $n/2-1$ other nonneighbors, and
+$mQ\le nZ^{-49}$. Hence an available part with enough nonneighbors
+exists at each choice.
+
+Process the parts in path order. Compute how many consecutive whole
+quotas fit in the current part, before choosing their members. If
+$r>0$ points would remain, the next quota exceeds $r$. Use this quota
+and the next $r-1$ quotas to form $r$ mixed classes, each with one
+reserved point of the current part and the rest from the next part.
+Choose these classes before the whole ones. The next part supplies at
+most $Q^2$ points and has enough vertices to ensure that the required
+quotas exist. Across a link previously used or reserved points remove
+at most $\bigl(2(TZ^{-10}+Q)+3Q^2\bigr)T$ pairs, counting both the
+incoming and outgoing transfers. Since
+\[
+ 2(TZ^{-10}+Q)+3Q^2<\delta T/2,\qquad T-TZ^{-10}-Q>Q^2+Q,
+\]
+more than $\delta T^2/2$ nonedges remain, so some current vertex
+has at least $Q$ available nonneighbors in the next part. This
+constructs the mixed classes. The last part exactly fills the quotas
+left. All the steps take polynomial time.
+
+\subsection{Splitting down to the large-order range}\label{sec:leaves}
+Now suppose $n\ge2k\min(k,f)^{1/100}$. We split farther than would
+be needed merely to control the neighborhood densities. Stop only
+when the palette size is at most
+\[
+ F=f^{1/40}.
+\]
+Indeed $k>f^{1/4}$, so for any leaf palette $v\le F$,
+\begin{equation}\label{eq:leaf}
+ m_v\ge v\floor{n/k}\ge v\min(k,f)^{1/100}
+       \ge v f^{1/400}\ge v^{11/10},
+\end{equation}
+where $m_v$ is its order. This is the order required by
+Theorem~\ref{thm:dp}. All nodes, including leaves, have size at least
+$F/3>K$ and satisfy $\ln f\le 50\ln v$ at size $v$.
+
+At a node with $y>F$ colors let $A_y=d_y/y$, $B_y=e_y/y^2$.
+We maintain $A_y\le y^{0.01}$, $B_y\le y^{0.02}$. Initially
+$A_k<\ln f/10^{32}$ and $B_k\le(\Delta/k)^2/f\le f^{-0.9}$.
+For a child of size $w$, $\alpha=w/y\ge1/3$. Divide the quotas as
+above. The fraction of vertices required differs from $\alpha$ by
+at most $1/y$, since the parent order is at least $y$.
+
+Make blocks of sizes between $b=\floor{y^{0.1}}$ and $2b$ by merging
+a short last block. At each block boundary round down the cumulative
+proportional demand for the first child, using its exact fraction of
+vertices. Consecutive differences give exact block counts within one
+of their proportional shares, and the last boundary gives the exact
+total. Choose uniform subsets of the indicated sizes independently
+between blocks. For either child a vertex has marginal at most
+$\alpha+3/b$, and two distinct vertices have joint probability at
+most its square.
+
+Test the neighbor and neighborhood edge counts sent to each child,
+as before. Their means are at most $(\alpha+3/b)d_y$ and
+$(\alpha+3/b)^2 e_y$, and also at most $y^{1.01},y^{2.02}$ respectively.
+Fixing $4h$ blocks exposes at most $8hb$ points, so the two touching
+bounds in Lemma~\ref{lem:moment} are $8hb\le y^{0.11}$ and
+$8hby^{1.01}\le y^{1.12}$. Use tolerances $\floor{y^{0.8}}$ and
+$\floor{y^{1.8}}$. The gaps between the tolerance exponent and the
+half-sum of mean and touching exponents are $0.24$ and $0.23$.
+As $2(4h)^3\le y^{0.01}$, the normalized moments have expectation at
+most $y^{-0.2h}\le y^{-400}$. Each test uses at most $y^{1.01}$ blocks
+and a block lies in at most $8b(1+y^{1.01})$ tests.
+Apply Lemma~\ref{lem:table} with parameter $y$. For the conditional
+means expose block memberships in sequence. If $a$ of $s$ remaining
+positions must go to the first child, a prescription of $i$ first
+and $j$ second memberships at distinct positions has probability
+$(a)_i(s-a)_j/(s)_{i+j}$ with falling factorials, zero for impossible
+demands. Thus the same polynomial evaluation applies.
+
+The simultaneous bounds imply
+\[
+ \begin{aligned}
+ A_w&\le A_y(1+9/b)+3y^{-0.2}\le A_y+y^{-0.06},\\
+ B_w&\le B_y(1+9/b)^2+9y^{-0.2}\le B_y+y^{-0.06}.
+ \end{aligned}
+\]
+Indeed $1/b\le2y^{-0.1}$ and $(1+9/b)^2\le1+27/b$, so the increments
+are at most $18y^{-0.09}+3y^{-0.2}$ and $54y^{-0.08}+9y^{-0.2}$.
+Each parent has at least $3/2$ times its child's size. Since
+$(3/2)^{0.06}>1.01$, at size $v$ the sum over split ancestors is
+at most $100v^{-0.06}\le v^{-0.05}$. Thus
+\[
+ A_v\le\ln f/10^{32}+v^{-0.05},\qquad
+ B_v\le f^{-0.9}+v^{-0.05}.
+\]
+Using $\ln f\le50\ln v$ verifies the maintained bounds inductively.
+At a leaf $v\le F$ these give
+\[
+ A_v\le(\ln v)/10^7\le(\ln x_v)/8192,\qquad
+ B_v\le v^{-0.04}\le x_v^{-20},
+ \qquad x_v=2^{\floor{(\log_2 v)/500}} .
+\]
+Together with \eqref{eq:leaf} this permits Theorem~\ref{thm:dp} at
+every leaf. The tree has at most $2k-1$ nodes.
+
+All thresholds in the construction involving rational powers can be
+compared by integer powers. If only existence of an admissible real
+$f$ is promised, use $\Delta^2/\max(1,\max_v\neigh)$ for the
+order condition involving $\Delta$. This increases $f$ and weakens
+that condition. For the alternative involving $k$, when
+$n<2k^{101/100}$ cap this value also at $(n/(2k))^{100}$, still at
+least the promised value in that case. One can test the order
+conditions at these rational choices and use the applicable construction.
+This proves Theorem~\ref{thm:sparse}.
+
+\section{Verification scope}
+
+Two standalone Python~3 programs use only the standard library.
+\path{verify_equitable_johansson_core.py} checks parameter inequalities
+by integer and rational arithmetic, enumerates labeled triangle-free
+graphs through six vertices, and compares small packing and matching
+instances with exhaustive searches. Its local checks include switches
+in the missing graph, correspondence proposals, activation outcomes,
+signed cut estimates and small trace computations.
+\path{verify_equitable_johansson_envelope.py} checks power comparisons,
+rational bounds on logarithms, finite obstruction families, the
+difference and residue calculations in connected examples, and sample
+transfers, sampling steps and fractional assignments.
+
+These are finite checks. Some numerical tests use auxiliary parameter
+choices, and the sample constructions need not meet the asymptotic
+palette cutoffs. The proofs of the obstruction tests for arbitrary
+orders, the limit superior, the simultaneous sampling and induction,
+the leaf order bound \eqref{eq:leaf} and the running time are analytic.
+Neither program implements the full large-order algorithm at its
+theoretical constants.
+
+\section*{Author contributions and use of AI}
+Peiwei Wu and Qian Peng conceived the research program, shaped the mathematical framework and proof strategy, and take responsibility for the content of the paper. An AI assistant (Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{99}
+\small\raggedright
+\setlength{\itemsep}{0.4em}
+
+\bibitem{AKS}
+N.~Alon, M.~Krivelevich and B.~Sudakov,
+\href{https://doi.org/10.1006/jctb.1999.1910}{Coloring graphs with sparse neighborhoods},
+\emph{J. Combin. Theory Ser. B} \textbf{77} (1999), no.~1, 73--82.
+
+\bibitem{B}
+A.~Bernshteyn,
+\href{https://doi.org/10.1002/rsa.20811}{The Johansson--Molloy theorem for DP-coloring},
+\emph{Random Structures Algorithms} \textbf{54} (2019), no.~4, 653--664.
+
+\bibitem{DJKP}
+E.~Davies, R.~de Joannis de Verclos, R.~J.~Kang and F.~Pirot,
+\href{https://doi.org/10.1002/rsa.20945}{Coloring triangle-free graphs with local list sizes},
+\emph{Random Structures Algorithms} \textbf{57} (2020), no.~3, 730--744.
+
+\bibitem{HS}
+A.~Hajnal and E.~Szemer\'edi,
+Proof of a conjecture of P.~Erd\H{o}s, in
+\emph{Combinatorial Theory and Its Applications}, Vol.~II
+(Balatonf\"ured, 1969), Colloq. Math. Soc. J\'anos Bolyai~4,
+North-Holland, 1970, pp.~601--623.
+
+\bibitem{J}
+A.~Johansson,
+Asymptotic choice number for triangle-free graphs,
+DIMACS Technical Report (1996), cited as Report 91-4 in
+\cite[reference~7]{KM}.
+
+\bibitem{KK}
+H.~A.~Kierstead and A.~V.~Kostochka,
+\href{https://doi.org/10.1017/S0963548307008619}{A short proof of the Hajnal--Szemer\'edi theorem on equitable colouring},
+\emph{Combin. Probab. Comput.} \textbf{17} (2008), no.~2, 265--270.
+
+\bibitem{KKMS}
+H.~A.~Kierstead, A.~V.~Kostochka, M.~Mydlarz and E.~Szemer\'edi,
+\href{https://doi.org/10.1007/s00493-010-2483-5}{A fast algorithm for equitable coloring},
+\emph{Combinatorica} \textbf{30} (2010), no.~2, 217--224.
+
+\bibitem{KKX}
+H.~A.~Kierstead, A.~V.~Kostochka and Z.~Xiang,
+An introduction to equitable DP coloring of graphs,
+\href{https://arxiv.org/abs/2605.17783}{arXiv:2605.17783} (2026).
+
+\bibitem{KM}
+H.~A.~Kierstead and D.~Mubayi,
+Toward a Hajnal--Szemer\'edi theorem for hypergraphs,
+\href{https://arxiv.org/abs/1005.4079}{arXiv:1005.4079} (2010).
+
+\bibitem{KS}
+C.~Knierim and P.~Su,
+\href{https://doi.org/10.1016/j.jctb.2020.12.006}{$K_r$-factors in graphs with low independence number},
+\emph{J. Combin. Theory Ser. B} \textbf{148} (2021), 60--83.
+
+\bibitem{KPW}
+A.~V.~Kostochka, M.~J.~Pelsmajer and D.~B.~West,
+\href{https://doi.org/10.1002/jgt.10137}{A list analogue of equitable coloring},
+\emph{J. Graph Theory} \textbf{44} (2003), no.~3, 166--177.
+
+\bibitem{LW}
+K.-W.~Lih and P.-L.~Wu,
+\href{https://doi.org/10.1016/0012-365X(94)00092-W}{On equitable coloring of bipartite graphs},
+\emph{Discrete Math.} \textbf{151} (1996), nos.~1--3, 155--160.
+
+\bibitem{Mar}
+M.~F.~Marashdeh,
+A square-root law for equitable coloring,
+\href{https://arxiv.org/abs/2609.25041}{arXiv:2609.25041} (2026).
+
+\bibitem{M}
+M.~Molloy,
+\href{https://doi.org/10.1016/j.jctb.2018.06.007}{The list chromatic number of graphs with small clique number},
+\emph{J. Combin. Theory Ser. B} \textbf{134} (2019), 264--284.
+
+\bibitem{MT}
+R.~A.~Moser and G.~Tardos,
+\href{https://doi.org/10.1145/1667053.1667060}{A constructive proof of the general Lov\'asz local lemma},
+\emph{J. ACM} \textbf{57} (2010), no.~2, Article~11, 15~pp.
+
+\bibitem{Nik}
+A.~Nikabadi,
+Equitable coloring of large bipartite graphs,
+\href{https://arxiv.org/abs/2604.05146}{arXiv:2604.05146} (2026).
+
+\bibitem{PWlist}
+Q.~Peng and P.~Wu,
+Deterministic Polynomial-Time Strongly Equitable List Coloring at the
+Maximum-Degree Threshold, preprint (2026),
+\href{https://doi.org/10.5281/zenodo.25116835}{doi:10.5281/zenodo.25116835}.
+
+\bibitem{Shearer}
+J.~B.~Shearer,
+\href{https://doi.org/10.1016/0012-365X(83)90273-X}{A note on the independence number of triangle-free graphs},
+\emph{Discrete Math.} \textbf{46} (1983), no.~1, 83--87.
+
+\bibitem{WPhyp}
+P.~Wu and Q.~Peng,
+Optimal-Order Equitable Weak Coloring, Balanced Property B Thresholds,
+and Steiner Obstructions for Uniform Hypergraphs, preprint (2026),
+\href{https://doi.org/10.5281/zenodo.25118041}{doi:10.5281/zenodo.25118041}.
+
+\bibitem{WPdp}
+P.~Wu and Q.~Peng,
+Sharp Equitable DP-Coloring Thresholds, preprint (2026),
+\href{https://doi.org/10.5281/zenodo.25115727}{doi:10.5281/zenodo.25115727}.
+
+\bibitem{Yen}
+C.-H.~Yen,
+\href{https://doi.org/10.11650/tjm.17.2013.2666}{On $r$-equitable coloring of complete multipartite graphs},
+\emph{Taiwanese J. Math.} \textbf{17} (2013), no.~3, 991--998.
+
+\end{thebibliography}
+\end{document}

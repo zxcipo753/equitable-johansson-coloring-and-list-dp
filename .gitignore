@@ -1,0 +1,11 @@
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+__pycache__/
+*_LOCAL_ONLY.md
+_prompt_*.md
+_codex_*
+release/
